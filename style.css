@@ -1,0 +1,1876 @@
+/* =========================================================
+   REAL JAPANESE — DYNAMIC SUMI-E (INK WASH) NINJA DECK
+   Washi Canvas (#F4F0E6) + Traditional Sumi Palette:
+   - Shikkoku (漆黒): #1A1B19
+   - Koiai    (濃藍): #1E2B3A
+   - Hiiro    (緋色): #B83227
+   - Nibiiro  (鈍色): #656765
+   - Kinpaku  (金箔): #C99E32 (subtle Edo gold accent for Fusuma/Koban)
+========================================================= */
+
+:root {
+  --washi: #f4f0e6;
+  --washi-deep: #e7dec9;
+  --shikkoku: #1a1b19;
+  --koiai: #1e2b3a;
+  --hiiro: #b83227;
+  --nibiiro: #656765;
+  --kinpaku: #c99e32;
+  --font-en: "Cinzel", "Shippori Mincho", "Georgia", "Times New Roman", serif;
+  --font-jp: "Yuji Syuku", "HGS行書体", "HGP行書体", "Shippori Mincho", "Yu Mincho", serif;
+  --font-body: "Shippori Mincho", "Georgia", serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--washi);
+  color: var(--shikkoku);
+  font-family: var(--font-en);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================
+   DYNAMIC SUMI-E INK WASH BACKGROUND & ACTION FX
+========================================================= */
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, #faf7f0 0%, var(--washi) 54%, var(--washi-deep) 100%);
+}
+
+.sumie-canvas {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scene-driven camera parallax on the Sumi-e world */
+body[data-scene="0"] .sumie-canvas { transform: scale(1.03) translate(0, 0); }
+body[data-scene="1"] .sumie-canvas { transform: scale(1.04) translate(-1.2%, -0.6%); }
+body[data-scene="2"] .sumie-canvas { transform: scale(1.06) translate(1.2%, -0.8%); }
+body[data-scene="3"] .sumie-canvas { transform: scale(1.04) translate(-1%, 0.6%); }
+body[data-scene="4"] .sumie-canvas { transform: scale(1.05) translate(0.8%, 0.8%); }
+body[data-scene="5"] .sumie-canvas { transform: scale(1.03) translate(-0.8%, -0.5%); }
+body[data-scene="6"] .sumie-canvas { transform: scale(1.06) translate(1%, -0.4%); }
+body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); }
+
+.bamboo-group {
+  transform-origin: 85px 0px;
+  animation: bambooSway 7.5s ease-in-out infinite;
+}
+
+@keyframes bambooSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.2deg); }
+}
+
+.enso-moon-group {
+  transform-origin: 1365px 185px;
+  animation: ensoBreathe 12s ease-in-out infinite;
+}
+
+@keyframes ensoBreathe {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.04) rotate(3deg); }
+}
+
+.ink-birds {
+  animation: birdsGlide 16s ease-in-out infinite;
+}
+
+@keyframes birdsGlide {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-28px, -10px); }
+}
+
+.mist-drift {
+  animation: mistMove 15s ease-in-out infinite;
+}
+
+.mist-drift-reverse {
+  animation: mistMoveRev 19s ease-in-out infinite;
+}
+
+@keyframes mistMove {
+  0%, 100% { transform: translateX(-55px); }
+  50% { transform: translateX(55px); }
+}
+
+@keyframes mistMoveRev {
+  0%, 100% { transform: translateX(50px); }
+  50% { transform: translateX(-50px); }
+}
+
+/* Floating Sumi Ink Particles */
+.ink-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ip {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--shikkoku);
+  opacity: 0.18;
+  animation: floatInk 14s linear infinite;
+}
+
+.ip.p-a { width: 7px; height: 5px; left: 14%; top: 76%; animation-duration: 13s; }
+.ip.p-b { width: 5px; height: 5px; left: 32%; top: 84%; animation-duration: 16s; animation-delay: -4s; background: var(--hiiro); opacity: 0.25; }
+.ip.p-c { width: 9px; height: 6px; left: 54%; top: 78%; animation-duration: 15s; animation-delay: -7s; }
+.ip.p-d { width: 6px; height: 6px; left: 73%; top: 82%; animation-duration: 12s; animation-delay: -2s; }
+.ip.p-e { width: 8px; height: 5px; left: 86%; top: 72%; animation-duration: 17s; animation-delay: -9s; background: var(--koiai); }
+.ip.p-f { width: 5px; height: 4px; left: 45%; top: 88%; animation-duration: 14s; animation-delay: -5s; background: var(--hiiro); opacity: 0.22; }
+
+@keyframes floatInk {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.22; }
+  80% { opacity: 0.18; }
+  100% { transform: translate(45px, -65vh) rotate(240deg); opacity: 0; }
+}
+
+/* Handmade washi paper fiber texture + dramatic sumi vignette */
+.washi-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.28;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(26, 27, 25, 0.032) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(30, 43, 58, 0.026) 0 1px, transparent 1px 8px);
+}
+
+.ink-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 110px rgba(26, 27, 25, 0.22);
+}
+
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--shikkoku) 0%, var(--koiai) 35%, var(--hiiro) 50%, var(--koiai) 65%, var(--shikkoku) 100%);
+  z-index: 100;
+}
+
+/* Dynamic Katana Sumi Brush Slash */
+.slash-flash {
+  position: fixed;
+  top: 50%;
+  left: -20%;
+  width: 140%;
+  height: 14px;
+  background: linear-gradient(90deg, transparent, var(--shikkoku) 20%, var(--hiiro) 50%, var(--shikkoku) 80%, transparent);
+  box-shadow: 0 0 32px 8px rgba(26, 27, 25, 0.42), 0 0 18px 4px rgba(184, 50, 39, 0.5);
+  transform: translateY(-50%) rotate(-15deg) scaleX(0);
+  opacity: 0;
+  z-index: 90;
+}
+
+.slash-flash.play {
+  animation: katanaSlash 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes katanaSlash {
+  0% { opacity: 1; transform: translateY(-50%) rotate(-15deg) scaleX(0); }
+  45% { opacity: 1; transform: translateY(-50%) rotate(-15deg) scaleX(1.12); }
+  100% { opacity: 0; transform: translateY(-50%) rotate(-15deg) scaleX(1.24); }
+}
+
+/* Dynamic Sumi Ink Splatter Burst */
+.ink-burst {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 89;
+}
+
+.ink-burst-svg {
+  width: min(85vw, 760px);
+  height: min(85vw, 760px);
+}
+
+.ink-burst.play {
+  animation: inkSplatterPop 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes inkSplatterPop {
+  0% { opacity: 0; transform: scale(0.3) rotate(-18deg); }
+  25% { opacity: 0.92; transform: scale(1.02) rotate(4deg); }
+  100% { opacity: 0; transform: scale(1.38) rotate(10deg); }
+}
+
+/* Flying Shuriken */
+.shuriken-fly {
+  position: fixed;
+  top: 50%;
+  left: -120px;
+  width: 88px;
+  height: 88px;
+  opacity: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.shuriken-fly.play {
+  animation: flyShuriken 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes flyShuriken {
+  0% { left: -120px; top: 62%; opacity: 1; transform: rotate(0deg) scale(0.8); }
+  50% { opacity: 1; transform: rotate(540deg) scale(1.25); }
+  100% { left: calc(100vw + 120px); top: 30%; opacity: 0; transform: rotate(1080deg) scale(0.92); }
+}
+
+.shuriken-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 16px rgba(26, 27, 25, 0.4));
+}
+
+/* Sumi Ink Smoke Overlay */
+.smoke-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 88;
+}
+
+.smoke-puff {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(26, 27, 25, 0.9) 0%, rgba(30, 43, 58, 0.65) 48%, rgba(101, 103, 101, 0) 74%);
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.smoke-puff.p1 { width: 56vw; height: 56vw; left: 22vw; top: 10vh; }
+.smoke-puff.p2 { width: 46vw; height: 46vw; left: -5vw; top: 20vh; }
+.smoke-puff.p3 { width: 48vw; height: 48vw; right: -6vw; top: 18vh; }
+.smoke-puff.p4 { width: 52vw; height: 52vw; left: 10vw; bottom: -15vh; }
+.smoke-puff.p5 { width: 52vw; height: 52vw; right: 10vw; bottom: -15vh; }
+
+.smoke-overlay.play .smoke-puff {
+  animation: smokePoof 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes smokePoof {
+  0% { opacity: 0; transform: scale(0.15); }
+  22% { opacity: 0.94; transform: scale(1.15); }
+  55% { opacity: 0.8; transform: scale(1.32); }
+  100% { opacity: 0; transform: scale(1.72); }
+}
+
+/* Screen Shake */
+.stage.shake {
+  animation: screenShake 0.38s ease-in-out;
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-10px, 5px); }
+  40% { transform: translate(10px, -5px); }
+  60% { transform: translate(-7px, -4px); }
+  80% { transform: translate(7px, 4px); }
+}
+
+/* =========================================================
+   STAGE & SHARED CALLIGRAPHY ELEMENTS
+========================================================= */
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh 6vw 9vh;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.97);
+  transition: opacity 0.48s ease, visibility 0.48s ease, transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scene.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.scene-label {
+  position: absolute;
+  top: 4.5vh;
+  font-size: clamp(0.9rem, 1.35vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--koiai);
+  text-transform: uppercase;
+  border-bottom: 2px solid rgba(30, 43, 58, 0.42);
+  padding-bottom: 6px;
+}
+
+/* Traditional Hiiro Red Hanko Seal */
+.hanko-seal {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 16px;
+  border: 3.5px solid var(--hiiro);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-jp);
+  font-size: 2.45rem;
+  font-weight: 800;
+  color: var(--hiiro);
+  background: rgba(184, 50, 39, 0.06);
+  box-shadow: 0 6px 18px rgba(184, 50, 39, 0.14);
+  transform: rotate(-4deg);
+}
+
+.seal-large {
+  width: 114px;
+  height: 114px;
+  font-size: 4.1rem;
+  border-width: 5px;
+}
+
+/* Tapered Sumi Brush Stroke Divider */
+.brush-line {
+  width: 280px;
+  height: 6px;
+  margin: 22px auto;
+  background: linear-gradient(90deg, transparent 0%, var(--shikkoku) 16%, var(--hiiro) 50%, var(--shikkoku) 84%, transparent 100%);
+  border-radius: 999px;
+}
+
+.text-hiiro {
+  color: var(--hiiro);
+}
+
+/* =========================================================
+   SCENE 1: AUTHENTIC FUSUMA (襖) SLIDING DOORS -> SUMI-E TITLE
+========================================================= */
+
+.fusuma-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Wooden Kamoi (top) & Shikii (bottom) groove rails */
+.fusuma-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: linear-gradient(180deg, #2b2119 0%, #17120e 55%, #382b20 100%);
+  z-index: 5;
+  transition: opacity 0.6s ease 0.45s;
+}
+
+.rail-top {
+  top: 5px;
+  border-bottom: 2px solid #594432;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.rail-bottom {
+  bottom: 0;
+  border-top: 2px solid #594432;
+}
+
+/* Opaque Fusuma Panels with Black Lacquer Frame ( Kuro-buchi ) & Warm Fusuma-gami */
+.fusuma-door {
+  position: absolute;
+  top: 20px;
+  bottom: 16px;
+  width: 50.3%;
+  background:
+    radial-gradient(circle at 50% 38%, #f7f2e4 0%, #ebe2cc 65%, #ddd1b6 100%);
+  border: 18px solid #141311;
+  box-shadow:
+    inset 0 0 0 2.5px rgba(201, 158, 50, 0.55),
+    inset 0 0 70px rgba(26, 27, 25, 0.22),
+    0 0 40px rgba(0, 0, 0, 0.55);
+  transition: transform 1.02s cubic-bezier(0.76, 0, 0.18, 1);
+  overflow: hidden;
+}
+
+.fusuma-left {
+  left: 0;
+  border-right: 10px solid #141311;
+}
+
+.fusuma-right {
+  right: 0;
+  border-left: 10px solid #141311;
+}
+
+.fusuma-inner-border {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* Subtle woven silk/karakami texture + gold leaf flecks */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(26, 27, 25, 0.03) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(201, 158, 50, 0.04) 0 1px, transparent 1px 7px);
+}
+
+.fusuma-mural {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Authentic Recessed Fusuma Hikite (引手) Handles */
+.fusuma-hikite {
+  position: absolute;
+  top: 52%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 76px;
+  z-index: 4;
+}
+
+.hikite-left {
+  right: 26px;
+}
+
+.hikite-right {
+  left: 26px;
+}
+
+.hikite-rim {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #323330 0%, #141513 60%, #484a46 100%);
+  border: 2.5px solid var(--kinpaku);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hikite-indent {
+  width: 22px;
+  height: 48px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, #0c0d0c 0%, #202220 100%);
+  border: 1px solid rgba(201, 158, 50, 0.45);
+}
+
+/* Ninja Silhouette Before the Fusuma */
+.ninja-silhouette {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  transition: opacity 0.45s ease, transform 0.6s ease;
+}
+
+.silhouette-moon {
+  position: absolute;
+  width: min(44vw, 385px);
+  height: min(44vw, 385px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184, 50, 39, 0.94) 0%, rgba(184, 50, 39, 0.76) 64%, transparent 72%);
+  box-shadow: 0 0 50px rgba(184, 50, 39, 0.35);
+  z-index: 1;
+}
+
+.ninja-svg {
+  width: min(34vw, 290px);
+  height: min(34vw, 290px);
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 16px 28px rgba(26, 27, 25, 0.5));
+  animation: ninjaFloat 3s ease-in-out infinite;
+}
+
+@keyframes ninjaFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.tap-hint {
+  position: relative;
+  z-index: 3;
+  margin-top: 24px;
+  padding: 11px 30px;
+  background: var(--shikkoku);
+  color: var(--washi);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+  border: 2px solid var(--hiiro);
+  box-shadow: 0 10px 24px rgba(26, 27, 25, 0.35);
+  animation: pulseHint 2s ease-in-out infinite;
+}
+
+@keyframes pulseHint {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+#scene-1[data-step="1"] .fusuma-left { transform: translateX(-103%); }
+#scene-1[data-step="1"] .fusuma-right { transform: translateX(103%); }
+#scene-1[data-step="1"] .fusuma-rail { opacity: 0; }
+#scene-1[data-step="1"] .ninja-silhouette { opacity: 0; transform: scale(1.22); }
+
+.s1-content {
+  position: relative;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.65s ease 0.28s, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
+}
+
+#scene-1[data-step="1"] .s1-content {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.s1-enso-backdrop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(58vw, 490px);
+  height: min(58vw, 490px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-enso-svg {
+  width: 100%;
+  height: 100%;
+  animation: heroEnsoSpin 38s linear infinite;
+}
+
+@keyframes heroEnsoSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.calli-kicker {
+  color: var(--hiiro);
+  font-size: clamp(1rem, 1.7vw, 1.4rem);
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  margin-bottom: 12px;
+}
+
+.mega-title {
+  font-size: clamp(3.4rem, 9.2vw, 8rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  color: var(--shikkoku);
+  text-shadow: 0 3px 20px rgba(244, 240, 230, 0.92);
+}
+
+.subtitle-ink {
+  font-family: var(--font-body);
+  font-size: clamp(1.65rem, 3.3vw, 2.75rem);
+  font-weight: 800;
+  color: var(--koiai);
+  letter-spacing: 0.1em;
+}
+
+/* =========================================================
+   SCENE 2: ANCIENT PAULOWNIA CHEST (古びた桐箱) -> SCROLL LEVITATES & UNROLLS
+========================================================= */
+
+.kiribako-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 5vh;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+.kiribako-box {
+  position: relative;
+  width: min(74vw, 620px);
+  z-index: 2;
+  animation: chestRattle 2.2s ease-in-out infinite;
+}
+
+@keyframes chestRattle {
+  0%, 62%, 100% { transform: translate(0, 0) rotate(0deg); }
+  68% { transform: translate(-4px, -3px) rotate(-1.1deg); }
+  74% { transform: translate(5px, -2px) rotate(1.2deg); }
+  80% { transform: translate(-4px, 1px) rotate(-0.9deg); }
+  86% { transform: translate(3px, -2px) rotate(0.8deg); }
+  92% { transform: translate(-2px, 0) rotate(-0.4deg); }
+}
+
+/* Mystical Glow Escaping from Under the Lid */
+.kiri-inner-glow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 28px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(243, 215, 120, 0.95) 0%, rgba(184, 50, 39, 0.75) 55%, transparent 80%);
+  filter: blur(10px);
+  opacity: 0.55;
+  transition: opacity 0.45s ease, transform 0.6s ease;
+}
+
+/* Overhanging Paulownia Wood Lid (桐箱の蓋) */
+.kiri-lid {
+  position: relative;
+  width: 103%;
+  left: -1.5%;
+  height: 48px;
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 42, 24, 0.05) 0 3px, transparent 3px 14px),
+    linear-gradient(180deg, #dfd0b2 0%, #cbb894 65%, #b59f79 100%);
+  border: 3px solid var(--shikkoku);
+  border-bottom: 4px solid #241b13;
+  box-shadow: 0 8px 18px rgba(26, 27, 25, 0.28);
+  z-index: 4;
+  transform-origin: center bottom;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease 0.15s;
+}
+
+/* Antique Black Iron Corner Fittings (隅金具) */
+.kiri-corner,
+.kiri-corner-bot {
+  position: absolute;
+  width: 34px;
+  height: 26px;
+  background: linear-gradient(135deg, #2d2f2c 0%, #121311 100%);
+  border: 1.5px solid var(--kinpaku);
+}
+
+.kiri-corner { top: -2px; }
+.kc-l { left: -2px; border-radius: 0 0 8px 0; }
+.kc-r { right: -2px; border-radius: 0 0 0 8px; }
+
+.kiri-corner-bot { bottom: -2px; }
+.kcb-l { left: -2px; border-radius: 0 8px 0 0; }
+.kcb-r { right: -2px; border-radius: 8px 0 0 0; }
+
+.kiri-lid-ribbon {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #7e1f17, var(--hiiro), #7e1f17);
+  border-left: 1.5px solid var(--kinpaku);
+  border-right: 1.5px solid var(--kinpaku);
+}
+
+/* Aged Paulownia Wood Body with Woodgrain & Sumi Inscription */
+.kiri-body {
+  position: relative;
+  width: 100%;
+  height: clamp(190px, 27vh, 240px);
+  background:
+    repeating-linear-gradient(0deg, rgba(72, 50, 28, 0.045) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #d7c5a3 0%, #c8b38d 58%, #b39c74 100%);
+  border: 3px solid var(--shikkoku);
+  border-top: none;
+  box-shadow:
+    inset 0 14px 24px rgba(26, 27, 25, 0.18),
+    0 24px 48px rgba(26, 27, 25, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px 18px;
+  z-index: 3;
+}
+
+/* Paper Ofuda Seal ("封") Pasted Over the Top Seam */
+.kiri-ofuda {
+  position: absolute;
+  top: -16px;
+  right: 16%;
+  width: 48px;
+  height: 76px;
+  background: var(--washi);
+  border: 2px solid var(--hiiro);
+  box-shadow: 0 4px 10px rgba(26, 27, 25, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-jp);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--hiiro);
+  transform: rotate(3deg);
+  z-index: 6;
+  transition: transform 0.55s ease, opacity 0.4s ease;
+}
+
+/* Crimson Sanada-himo Cord & Decorative Knot */
+.kiri-cord-h {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 32px;
+  height: 12px;
+  background:
+    repeating-linear-gradient(45deg, #872018 0 6px, var(--hiiro) 6px 12px);
+  border-top: 1.5px solid var(--kinpaku);
+  border-bottom: 1.5px solid var(--kinpaku);
+  box-shadow: 0 3px 8px rgba(26, 27, 25, 0.28);
+}
+
+.kiri-knot {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  width: 34px;
+  height: 32px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--hiiro);
+  border: 2.5px solid var(--kinpaku);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(26, 27, 25, 0.35);
+}
+
+/* Bold Sumi Calligraphy Written Directly on the Chest */
+.kiri-inscription {
+  margin-top: 34px;
+  text-align: center;
+  padding: 12px 26px;
+  background: rgba(244, 240, 230, 0.55);
+  border: 1.5px solid rgba(26, 27, 25, 0.32);
+}
+
+.ki-en {
+  font-size: clamp(1.25rem, 2.3vw, 1.95rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--shikkoku);
+}
+
+.ki-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(0.95rem, 1.45vw, 1.25rem);
+  color: var(--koiai);
+  margin-top: 6px;
+  font-weight: 800;
+}
+
+.kiri-shadow {
+  width: min(68vw, 560px);
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(26, 27, 25, 0.38) 0%, transparent 75%);
+  z-index: 1;
+}
+
+/* Step 1 & 2: Lid Bursts Off, Ofuda Tears Away, Chest Lowers as Scroll Levitates Out! */
+#scene-2[data-step="1"] .kiribako-box,
+#scene-2[data-step="2"] .kiribako-box {
+  animation: none;
+}
+
+#scene-2[data-step="1"] .kiri-lid,
+#scene-2[data-step="2"] .kiri-lid {
+  transform: translateY(-150px) rotate(-14deg) scale(1.06);
+  opacity: 0;
+}
+
+#scene-2[data-step="1"] .kiri-ofuda,
+#scene-2[data-step="2"] .kiri-ofuda {
+  transform: translate(40px, -90px) rotate(32deg);
+  opacity: 0;
+}
+
+#scene-2[data-step="1"] .kiri-inner-glow,
+#scene-2[data-step="2"] .kiri-inner-glow {
+  opacity: 1;
+  transform: scaleX(1.25) scaleY(2.4);
+}
+
+#scene-2[data-step="1"] .kiribako-wrap {
+  transform: translateY(25vh) scale(0.76);
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+#scene-2[data-step="2"] .kiribako-wrap {
+  transform: translateY(30vh) scale(0.68);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Unrolling Horizontal Makimono (巻物) Stage */
+.scroll-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.84);
+  transition: opacity 0.45s ease 0.25s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+
+#scene-2[data-step="1"] .scroll-stage,
+#scene-2[data-step="2"] .scroll-stage {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.makimono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8vh;
+  filter: drop-shadow(0 24px 44px rgba(26, 27, 25, 0.28));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#scene-2[data-step="2"] .makimono {
+  transform: translateY(15vh) scale(0.88);
+}
+
+.makimono-roller {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 3;
+}
+
+.roller-cap {
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(90deg, #171513 0%, var(--kinpaku) 50%, #171513 100%);
+  border: 1.5px solid #111;
+  border-radius: 3px;
+}
+
+.roller-rod {
+  width: 34px;
+  height: min(35vh, 265px);
+  background: linear-gradient(90deg, #4b120d 0%, var(--hiiro) 42%, #d64d40 58%, #3c0e0a 100%);
+  border-top: 2px solid var(--kinpaku);
+  border-bottom: 2px solid var(--kinpaku);
+  box-shadow: inset -6px 0 12px rgba(0, 0, 0, 0.45);
+}
+
+.roller-right .roller-rod {
+  width: 28px;
+  background: linear-gradient(90deg, #1f1b18 0%, #463d35 48%, #151210 100%);
+}
+
+/* Smooth Horizontal Unroll Transition */
+.makimono-paper {
+  width: 0px;
+  height: min(33vh, 248px);
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  background: #fbf8ef;
+  border-top: 3px solid var(--shikkoku);
+  border-bottom: 3px solid var(--shikkoku);
+  transition: width 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
+}
+
+#scene-2[data-step="1"] .makimono-paper,
+#scene-2[data-step="2"] .makimono-paper {
+  width: min(74vw, 760px);
+}
+
+.makimono-brocade {
+  width: 36px;
+  flex-shrink: 0;
+  background:
+    repeating-linear-gradient(45deg, var(--koiai) 0 8px, #16202b 8px 16px);
+  border-right: 2px solid var(--kinpaku);
+  border-left: 2px solid var(--kinpaku);
+}
+
+.makimono-parchment {
+  position: relative;
+  flex: 1;
+  min-width: 520px;
+  padding: 24px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 50%, #fdfbf5 0%, #f3ebd8 100%);
+  box-shadow: inset 18px 0 26px rgba(26, 27, 25, 0.12), inset -18px 0 26px rgba(26, 27, 25, 0.12);
+}
+
+.maki-watermark {
+  position: absolute;
+  right: 76px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-jp);
+  font-size: 7.5rem;
+  color: rgba(26, 27, 25, 0.06);
+  pointer-events: none;
+}
+
+.maki-header {
+  font-size: clamp(1rem, 1.55vw, 1.3rem);
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  color: var(--hiiro);
+  border-bottom: 2px solid rgba(26, 27, 25, 0.22);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+}
+
+.maki-ink-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.maki-stroke {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(26, 27, 25, 0.35), rgba(26, 27, 25, 0.12));
+}
+
+.maki-stroke.s-long { width: 76%; }
+.maki-stroke.s-mid { width: 58%; }
+.maki-stroke.s-short { width: 42%; }
+
+.maki-hanko {
+  position: absolute;
+  right: 28px;
+  bottom: 22px;
+  border: 2.5px solid var(--hiiro);
+  color: var(--hiiro);
+  font-family: var(--font-jp);
+  font-weight: 800;
+  font-size: 1.05rem;
+  padding: 4px 8px;
+  transform: rotate(-6deg);
+}
+
+/* Floating 3 Words Rising from the Unrolled Makimono */
+.floating-words {
+  position: absolute;
+  top: 14vh;
+  display: flex;
+  gap: clamp(18px, 3vw, 38px);
+  justify-content: center;
+  width: 92vw;
+}
+
+.float-card {
+  background: rgba(251, 249, 244, 0.95);
+  border: 1.5px solid rgba(26, 27, 25, 0.38);
+  border-top: 5px solid var(--shikkoku);
+  border-bottom: 3px solid var(--hiiro);
+  padding: 26px 32px;
+  text-align: center;
+  min-width: clamp(200px, 25vw, 330px);
+  box-shadow: 0 20px 42px rgba(26, 27, 25, 0.18);
+  opacity: 0;
+  transform: translateY(185px) scale(0.35);
+  transition: opacity 0.62s ease, transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#scene-2[data-step="2"] .fc-1 { opacity: 1; transform: translateY(0) scale(1); transition-delay: 0.05s; animation: gentleBob 3.4s ease-in-out 0.8s infinite; }
+#scene-2[data-step="2"] .fc-2 { opacity: 1; transform: translateY(-16px) scale(1); transition-delay: 0.2s; animation: gentleBob 3.4s ease-in-out 1.1s infinite; }
+#scene-2[data-step="2"] .fc-3 { opacity: 1; transform: translateY(0) scale(1); transition-delay: 0.35s; animation: gentleBob 3.4s ease-in-out 1.4s infinite; }
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-11px); }
+}
+
+.fc-en {
+  font-size: clamp(2rem, 3.8vw, 3.3rem);
+  font-weight: 900;
+  color: var(--shikkoku);
+  letter-spacing: 0.03em;
+}
+
+.fc-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(1rem, 1.45vw, 1.3rem);
+  color: var(--nibiiro);
+  margin-top: 8px;
+}
+
+/* =========================================================
+   SCENE 3: SHURIKEN STRIKE ALL 3 + "IT'S NOT REAL JAPANESE."
+========================================================= */
+
+.x-cards-row {
+  display: flex;
+  gap: clamp(18px, 3vw, 38px);
+  justify-content: center;
+  width: 92vw;
+}
+
+.x-card {
+  position: relative;
+  background: rgba(251, 249, 244, 0.9);
+  border: 1.5px solid rgba(26, 27, 25, 0.34);
+  border-top: 5px solid var(--koiai);
+  padding: 36px 28px;
+  min-width: clamp(200px, 25vw, 330px);
+  text-align: center;
+  box-shadow: 0 18px 38px rgba(26, 27, 25, 0.13);
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.xc-en {
+  font-size: clamp(2.1rem, 3.9vw, 3.4rem);
+  font-weight: 900;
+  color: var(--shikkoku);
+}
+
+.xc-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(1rem, 1.45vw, 1.3rem);
+  color: var(--nibiiro);
+  margin-top: 8px;
+}
+
+.shuriken-hit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(2.8) rotate(-240deg);
+  pointer-events: none;
+}
+
+.hit-svg {
+  width: clamp(120px, 14vw, 175px);
+  height: clamp(120px, 14vw, 175px);
+  filter: drop-shadow(0 8px 18px rgba(26, 27, 25, 0.48));
+}
+
+#scene-3[data-step="1"] .x-card,
+#scene-3[data-step="2"] .x-card {
+  border-top-color: var(--hiiro);
+}
+
+#scene-3[data-step="1"] .xc-1 .shuriken-hit,
+#scene-3[data-step="2"] .xc-1 .shuriken-hit {
+  animation: shurikenStick 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.25) 0.05s forwards;
+}
+#scene-3[data-step="1"] .xc-2 .shuriken-hit,
+#scene-3[data-step="2"] .xc-2 .shuriken-hit {
+  animation: shurikenStick 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.25) 0.2s forwards;
+}
+#scene-3[data-step="1"] .xc-3 .shuriken-hit,
+#scene-3[data-step="2"] .xc-3 .shuriken-hit {
+  animation: shurikenStick 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.25) 0.35s forwards;
+}
+
+@keyframes shurikenStick {
+  0% { opacity: 0; transform: scale(2.8) rotate(-320deg); }
+  100% { opacity: 0.95; transform: scale(1) rotate(14deg); }
+}
+
+.not-real-banner {
+  position: relative;
+  margin-top: 52px;
+  padding: 14px 44px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(34px) scale(0.94);
+  transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nrb-brush-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(26, 27, 25, 0.08) 15%, rgba(26, 27, 25, 0.08) 85%, transparent 100%);
+  transform: skewX(-12deg);
+  z-index: -1;
+}
+
+#scene-3[data-step="2"] .not-real-banner {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.nrb-main {
+  font-size: clamp(2.8rem, 6.2vw, 5.4rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--shikkoku);
+}
+
+/* =========================================================
+   SCENES 4, 5, 6: UNIFIED SUMI-E WORD TRANSFORMS
+========================================================= */
+
+.transform-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 3.5vw;
+  width: 90vw;
+  max-width: 1280px;
+}
+
+.transform-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.transform-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.old-word-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.center-wrap {
+  justify-content: center;
+}
+
+.old-word-en {
+  font-size: clamp(3rem, 6vw, 5.2rem);
+  font-weight: 900;
+  color: var(--shikkoku);
+  transition: font-size 0.4s ease, color 0.4s ease;
+}
+
+.old-word-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(1.1rem, 1.7vw, 1.45rem);
+  color: var(--nibiiro);
+}
+
+#scene-4[data-step="1"] .old-word-en,
+#scene-4[data-step="2"] .old-word-en,
+#scene-6[data-step="1"] .old-word-en {
+  color: var(--nibiiro);
+  text-decoration: line-through;
+  text-decoration-color: var(--hiiro);
+  text-decoration-thickness: 5px;
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+}
+
+#scene-5[data-step="1"] .old-keep,
+#scene-5[data-step="2"] .old-keep {
+  color: var(--nibiiro);
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+}
+
+.sayounara-sub {
+  font-family: var(--font-body);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  color: var(--hiiro);
+  font-weight: 800;
+  transition: opacity 0.35s ease;
+}
+
+#scene-6[data-step="1"] .sayounara-sub {
+  font-size: clamp(1.1rem, 1.7vw, 1.45rem);
+  opacity: 0.75;
+}
+
+.big-arrow-down {
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  font-weight: 900;
+  color: var(--hiiro);
+  margin-left: 16px;
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.center-arrow {
+  margin-left: 0;
+}
+
+.new-word-wrap {
+  opacity: 0;
+  transform: translateX(-26px);
+  transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.center-new {
+  transform: translateY(20px);
+}
+
+.new-word-en {
+  font-size: clamp(2.6rem, 5.2vw, 4.8rem);
+  font-weight: 900;
+  color: var(--shikkoku);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+
+.new-word-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(1.2rem, 1.9vw, 1.65rem);
+  color: var(--koiai);
+  margin-top: 8px;
+}
+
+.meaning-line {
+  margin-top: 10px;
+  font-family: var(--font-body);
+  font-size: clamp(1.45rem, 2.5vw, 2.2rem);
+  font-weight: 600;
+  color: var(--koiai);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s;
+}
+
+/* Illustration Panel — Sumi-framed & blends into Washi via multiply */
+.illust-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(45px) scale(0.9);
+  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.illust-panel.slide-in-dogeza {
+  transform: translateX(-160px) skewX(-10deg) scale(0.92);
+}
+
+.illust-frame {
+  width: min(32vw, 390px);
+  height: min(32vw, 390px);
+  background: rgba(251, 249, 244, 0.45);
+  border: 2px solid rgba(26, 27, 25, 0.32);
+  box-shadow: 0 18px 36px rgba(26, 27, 25, 0.1);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.illust-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+#scene-4[data-step="1"] .big-arrow-down,
+#scene-4[data-step="2"] .big-arrow-down,
+#scene-5[data-step="1"] .big-arrow-down,
+#scene-5[data-step="2"] .big-arrow-down,
+#scene-6[data-step="1"] .big-arrow-down {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#scene-4[data-step="1"] .new-word-wrap,
+#scene-4[data-step="2"] .new-word-wrap,
+#scene-5[data-step="1"] .new-word-wrap,
+#scene-5[data-step="2"] .new-word-wrap,
+#scene-6[data-step="1"] .new-word-wrap {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+#scene-4[data-step="2"] .meaning-line,
+#scene-5[data-step="2"] .meaning-line,
+#scene-6[data-step="1"] .meaning-line {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#scene-4[data-step="2"] .illust-panel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+#scene-5[data-step="2"] .illust-panel.slide-in-dogeza {
+  opacity: 1;
+  transform: translateX(0) skewX(0deg) scale(1);
+}
+
+/* =========================================================
+   SCENE 7: COMPLIMENTS + EXPANDED EXTRA ALLOWANCE CLIMAX!
+========================================================= */
+
+.compliment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4vw, 48px);
+  width: min(88vw, 1080px);
+  transition: opacity 0.45s ease, transform 0.5s ease;
+}
+
+.comp-scroll {
+  background: rgba(251, 249, 244, 0.92);
+  border: 1.5px solid rgba(26, 27, 25, 0.34);
+  border-top: 6px solid var(--shikkoku);
+  border-bottom: 5px solid var(--hiiro);
+  padding: clamp(26px, 4.2vh, 46px) 28px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(26, 27, 25, 0.12);
+}
+
+.cc-role {
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  font-weight: 900;
+  letter-spacing: 0.24em;
+  color: var(--hiiro);
+  margin-bottom: 18px;
+}
+
+.cc-en {
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  font-weight: 900;
+  color: var(--shikkoku);
+  white-space: nowrap;
+}
+
+.cc-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  color: var(--nibiiro);
+  margin-top: 10px;
+}
+
+.cc-mean {
+  font-family: var(--font-body);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  color: var(--koiai);
+  margin-top: 16px;
+}
+
+.bonus-line {
+  margin-top: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-family: var(--font-body);
+  font-size: clamp(1.25rem, 2.2vw, 1.95rem);
+  color: var(--shikkoku);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.bl-badge {
+  background: var(--shikkoku);
+  color: var(--washi);
+  font-family: var(--font-en);
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  padding: 5px 12px;
+  border-left: 4px solid var(--hiiro);
+}
+
+.bl-item strong {
+  color: var(--hiiro);
+}
+
+.bl-sep {
+  color: var(--nibiiro);
+}
+
+#scene-7[data-step="1"] .bonus-line {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Step 2: Transition into Big Allowance Jackpot Stage */
+#scene-7[data-step="2"] .compliment-grid,
+#scene-7[data-step="2"] .bonus-line {
+  opacity: 0;
+  transform: scale(0.9) translateY(-20px);
+  pointer-events: none;
+}
+
+.allowance-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 9vh 5vw 8vh;
+  opacity: 0;
+  transform: scale(0.86);
+  pointer-events: none;
+  transition: opacity 0.5s ease 0.12s, transform 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.18) 0.12s;
+}
+
+#scene-7[data-step="2"] .allowance-stage {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.allowance-targets-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-family: var(--font-body);
+  font-size: clamp(1.15rem, 1.95vw, 1.65rem);
+  color: var(--koiai);
+  background: rgba(251, 249, 244, 0.9);
+  border: 1.5px solid rgba(26, 27, 25, 0.28);
+  padding: 10px 26px;
+}
+
+.allowance-targets-mini strong {
+  color: var(--hiiro);
+}
+
+.atm-plus {
+  font-weight: 900;
+  color: var(--shikkoku);
+}
+
+.allowance-arrow {
+  font-size: clamp(1.8rem, 2.8vw, 2.5rem);
+  font-weight: 900;
+  color: var(--hiiro);
+  margin: 8px 0;
+}
+
+.allowance-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 3.5vw, 44px);
+  background: rgba(251, 249, 244, 0.96);
+  border: 2.5px solid var(--shikkoku);
+  border-top: 7px solid var(--hiiro);
+  padding: clamp(22px, 3.6vh, 38px) clamp(28px, 4vw, 52px);
+  max-width: min(90vw, 980px);
+  box-shadow: 0 24px 56px rgba(26, 27, 25, 0.22);
+}
+
+.pochibukuro-wrap {
+  flex-shrink: 0;
+  width: clamp(105px, 12vw, 148px);
+  animation: pochiBounce 2.4s ease-in-out infinite;
+}
+
+@keyframes pochiBounce {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-9px) rotate(2deg); }
+}
+
+.pochibukuro-svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 20px rgba(26, 27, 25, 0.22));
+}
+
+.allowance-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.ac-kicker {
+  font-size: clamp(0.88rem, 1.3vw, 1.1rem);
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  color: var(--hiiro);
+}
+
+.ac-main {
+  font-size: clamp(2.1rem, 4.5vw, 4.1rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--shikkoku);
+  letter-spacing: 0.03em;
+}
+
+.ac-sub {
+  font-family: var(--font-body);
+  font-size: clamp(1.25rem, 2.1vw, 1.85rem);
+  font-weight: 800;
+  color: var(--koiai);
+}
+
+.ac-meter {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1.5px dashed rgba(26, 27, 25, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: var(--font-body);
+  font-size: clamp(1.05rem, 1.6vw, 1.38rem);
+  color: var(--shikkoku);
+}
+
+.acm-step strong {
+  color: var(--koiai);
+}
+
+.acm-hot strong {
+  color: var(--hiiro);
+  font-size: 1.12em;
+}
+
+.acm-sep {
+  color: var(--nibiiro);
+}
+
+/* Red Stamp: 大入 (Big Bonus / Full House) */
+.allowance-stamp {
+  position: absolute;
+  top: -20px;
+  right: -18px;
+  width: 78px;
+  height: 78px;
+  background: var(--washi);
+  border: 4px solid var(--hiiro);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-jp);
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--hiiro);
+  transform: rotate(12deg);
+  box-shadow: 0 8px 20px rgba(184, 50, 39, 0.24);
+}
+
+/* Falling Edo Koban Gold Coins in Step 2 */
+.koban-rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.koban {
+  position: absolute;
+  top: -90px;
+  width: 52px;
+  height: 82px;
+  border-radius: 50% / 42%;
+  background: linear-gradient(145deg, #f3d778 0%, #c99e32 58%, #9d771c 100%);
+  border: 2.5px solid var(--shikkoku);
+  box-shadow: 0 8px 18px rgba(26, 27, 25, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-jp);
+  font-size: 0.78rem;
+  font-weight: 800;
+  writing-mode: vertical-rl;
+  color: var(--shikkoku);
+  opacity: 0;
+}
+
+#scene-7[data-step="2"] .koban {
+  animation: kobanFall 3.8s linear infinite;
+}
+
+.koban.k-1 { left: 8%; animation-delay: 0.05s !important; }
+.koban.k-2 { left: 21%; animation-delay: 0.8s !important; }
+.koban.k-3 { left: 36%; animation-delay: 1.6s !important; writing-mode: horizontal-tb; width: 74px; height: 42px; border-radius: 6px; }
+.koban.k-4 { left: 66%; animation-delay: 0.4s !important; }
+.koban.k-5 { left: 80%; animation-delay: 1.3s !important; }
+.koban.k-6 { left: 90%; animation-delay: 2.1s !important; writing-mode: horizontal-tb; width: 74px; height: 42px; border-radius: 6px; }
+
+@keyframes kobanFall {
+  0% { transform: translateY(-60px) rotate(-18deg); opacity: 0; }
+  12% { opacity: 0.85; }
+  85% { opacity: 0.85; }
+  100% { transform: translateY(108vh) rotate(320deg); opacity: 0; }
+}
+
+/* =========================================================
+   SCENE 8: CLOSING (WORDS ONLY -> SAYOUNARA -> FIN)
+========================================================= */
+
+.s8-review, .s8-punchline, .s8-vanished {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh 6vw;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.s8-punchline, .s8-vanished {
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+}
+
+#scene-8[data-step="1"] .s8-review,
+#scene-8[data-step="2"] .s8-review {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+#scene-8[data-step="1"] .s8-punchline {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+#scene-8[data-step="2"] .s8-punchline {
+  opacity: 0;
+  transform: scale(1.15);
+  pointer-events: none;
+}
+
+#scene-8[data-step="2"] .s8-vanished {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 0.35s;
+}
+
+.review-words-only {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2.6vh, 26px);
+  text-align: center;
+  background: rgba(251, 249, 244, 0.84);
+  border: 1.5px solid rgba(26, 27, 25, 0.25);
+  border-top: 5px solid var(--shikkoku);
+  padding: clamp(22px, 3.6vh, 36px) clamp(28px, 4vw, 52px);
+  box-shadow: 0 18px 40px rgba(26, 27, 25, 0.12);
+}
+
+.rw-item {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid rgba(26, 27, 25, 0.22);
+  min-width: min(70vw, 720px);
+}
+
+.rw-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.rw-en {
+  font-size: clamp(2rem, 3.9vw, 3.4rem);
+  font-weight: 900;
+  color: var(--shikkoku);
+}
+
+.rw-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  color: var(--koiai);
+  font-weight: 600;
+}
+
+.punch-text {
+  font-size: clamp(4rem, 10.5vw, 9rem);
+}
+
+.punch-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  color: var(--nibiiro);
+}
+
+.vanish-text {
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: var(--shikkoku);
+  margin-top: 10px;
+}
+
+.vanish-sub {
+  margin-top: 14px;
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  font-weight: 700;
+  color: var(--hiiro);
+  letter-spacing: 0.14em;
+}
+
+/* =========================================================
+   PRESENTER NOTES & MINIMAL HUD
+========================================================= */
+
+.notes-bar {
+  position: fixed;
+  left: 24px;
+  right: 24px;
+  bottom: 72px;
+  background: rgba(26, 27, 25, 0.94);
+  border: 1.5px solid var(--hiiro);
+  padding: 14px 20px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--washi);
+  z-index: 110;
+  display: none;
+  gap: 14px;
+  align-items: center;
+}
+
+.notes-bar.open {
+  display: flex;
+}
+
+.notes-tag {
+  background: var(--hiiro);
+  color: var(--washi);
+  font-family: var(--font-en);
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  letter-spacing: 0.12em;
+  flex-shrink: 0;
+}
+
+.hud {
+  position: fixed;
+  bottom: 16px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(244, 240, 230, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(26, 27, 25, 0.28);
+  padding: 8px 14px;
+  border-radius: 999px;
+  z-index: 120;
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+
+.hud:hover {
+  opacity: 1;
+}
+
+.hud-btn {
+  background: transparent;
+  border: 1px solid rgba(26, 27, 25, 0.28);
+  color: var(--shikkoku);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.hud-btn:hover {
+  background: var(--hiiro);
+  border-color: var(--hiiro);
+  color: var(--washi);
+}
+
+.hud-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hud-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(101, 103, 101, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.hud-dot.active {
+  background: var(--hiiro);
+  transform: scale(1.35);
+}
+
+.hud-counter {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--koiai);
+  min-width: 44px;
+  text-align: center;
+}

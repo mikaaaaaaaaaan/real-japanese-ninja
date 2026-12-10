@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REAL JAPANESE — Dynamic Sumi-e Ninja Deck</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 2 L62 38 L98 50 L62 62 L50 98 L38 62 L2 50 L38 38 Z' fill='%23656765' stroke='%231A1B19' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%23F4F0E6' stroke='%23B83227' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Shippori+Mincho:wght@600;800&family=Yuji+Syuku&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Dynamic Sumi-e (Ink Wash Painting) Background & FX -->
+  <div class="ambient-bg" aria-hidden="true">
+    <svg class="sumie-canvas" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <!-- Strong organic ink-bleed edge filter -->
+        <filter id="inkWash" x="-12%" y="-12%" width="124%" height="124%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="4" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <!-- Rough dry-brush (Kasure) filter -->
+        <filter id="dryBrush" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" result="grain" />
+          <feDisplacementMap in="SourceGraphic" in2="grain" scale="26" xChannelSelector="R" yChannelSelector="B" />
+        </filter>
+        <filter id="softMist" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="20" />
+        </filter>
+        <linearGradient id="mtFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#656765" stop-opacity="0.38" />
+          <stop offset="72%" stop-color="#656765" stop-opacity="0.1" />
+          <stop offset="100%" stop-color="#F4F0E6" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="mtMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1E2B3A" stop-opacity="0.48" />
+          <stop offset="78%" stop-color="#1E2B3A" stop-opacity="0.1" />
+          <stop offset="100%" stop-color="#F4F0E6" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="mtNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1A1B19" stop-opacity="0.62" />
+          <stop offset="88%" stop-color="#1A1B19" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#F4F0E6" stop-opacity="0" />
+        </linearGradient>
+        <radialGradient id="hiiroMoon" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#B83227" stop-opacity="0.3" />
+          <stop offset="65%" stop-color="#B83227" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#B83227" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Sweeping Diagonal Dry-Brush Sumi Aura across Sky -->
+      <g class="sky-brush-group" opacity="0.13" filter="url(#dryBrush)">
+        <path d="M-120 210 Q460 70 1050 185 T1720 95" fill="none" stroke="#1A1B19" stroke-width="54" stroke-linecap="round" />
+        <path d="M-80 265 Q520 135 1120 240 T1700 160" fill="none" stroke="#1E2B3A" stroke-width="22" stroke-linecap="round" />
+      </g>
+
+      <!-- Crimson Enso & Sumi Moon (Upper Right) -->
+      <g class="enso-moon-group">
+        <circle cx="1365" cy="185" r="135" fill="url(#hiiroMoon)" filter="url(#inkWash)" />
+        <path d="M1275 135 A105 105 0 1 1 1265 215" fill="none" stroke="#B83227" stroke-opacity="0.42" stroke-width="14" stroke-linecap="round" filter="url(#dryBrush)" />
+        <circle cx="1235" cy="245" r="6" fill="#B83227" opacity="0.4" />
+      </g>
+
+      <!-- Flying Sumi Swallows / Ravens in Distance -->
+      <g class="ink-birds" fill="none" stroke="#1A1B19" stroke-width="3.2" stroke-linecap="round" opacity="0.42">
+        <path d="M1130 155 Q1142 142 1154 153 Q1166 142 1178 155" />
+        <path d="M1188 128 Q1197 118 1206 127 Q1215 118 1224 128" />
+        <path d="M1085 182 Q1093 174 1101 181 Q1109 174 1117 182" />
+      </g>
+
+      <!-- Dynamic Gnarled Pine & Bamboo Silhouette (Left) -->
+      <g class="bamboo-group" opacity="0.34" fill="#1A1B19" stroke="#1A1B19" filter="url(#inkWash)">
+        <path d="M75 -20 Q105 200 68 450" stroke-width="11" fill="none" stroke-linecap="round" />
+        <path d="M138 -15 Q158 165 130 355" stroke-width="6.5" fill="none" stroke-linecap="round" />
+        <path d="M25 140 Q110 110 195 142" stroke-width="5" fill="none" stroke-linecap="round" />
+        <!-- Sharp Bamboo Leaves -->
+        <path d="M90 92 Q165 58 225 84 Q158 98 90 92 Z" />
+        <path d="M88 108 Q155 122 206 160 Q142 146 88 108 Z" />
+        <path d="M82 205 Q22 184 -8 218 Q40 224 82 205 Z" />
+        <path d="M86 215 Q150 188 198 224 Q142 230 86 215 Z" />
+        <path d="M146 66 Q210 35 260 54 Q202 72 146 66 Z" />
+        <path d="M142 152 Q196 140 238 172 Q188 174 142 152 Z" />
+        <path d="M74 310 Q130 292 172 325 Q122 328 74 310 Z" />
+      </g>
+
+      <!-- Dramatic Steep Sumi Mountain Ridges (Bottom) -->
+      <path class="mt-layer-far" d="M-60 900 L-60 685 Q140 520 360 660 Q610 475 890 645 Q1190 455 1450 615 L1660 555 L1660 900 Z"
+            fill="url(#mtFar)" filter="url(#inkWash)" />
+      <path class="mt-layer-mid" d="M-60 900 L-60 740 Q210 595 480 725 Q780 570 1090 715 Q1350 585 1660 720 L1660 900 Z"
+            fill="url(#mtMid)" filter="url(#inkWash)" />
+      <path class="mt-layer-near" d="M-60 900 L-60 805 Q190 705 440 795 Q760 860 1120 760 Q1390 685 1660 790 L1660 900 Z"
+            fill="url(#mtNear)" filter="url(#inkWash)" />
+
+      <!-- Drifting Ink Mist Bands -->
+      <ellipse class="mist-drift" cx="760" cy="765" rx="740" ry="62" fill="#F4F0E6" opacity="0.72" filter="url(#softMist)" />
+      <ellipse class="mist-drift-reverse" cx="950" cy="835" rx="680" ry="48" fill="#F4F0E6" opacity="0.65" filter="url(#softMist)" />
+
+      <!-- Corner Sumi Splatter Accents -->
+      <g fill="#1A1B19" opacity="0.22" filter="url(#inkWash)">
+        <circle cx="48" cy="852" r="18" />
+        <circle cx="84" cy="872" r="9" />
+        <circle cx="1548" cy="46" r="14" />
+        <circle cx="1518" cy="28" r="7" />
+      </g>
+    </svg>
+
+    <!-- Drifting Sumi Ink Particles -->
+    <div class="ink-particles">
+      <span class="ip p-a"></span>
+      <span class="ip p-b"></span>
+      <span class="ip p-c"></span>
+      <span class="ip p-d"></span>
+      <span class="ip p-e"></span>
+      <span class="ip p-f"></span>
+    </div>
+
+    <div class="washi-grain"></div>
+    <div class="ink-vignette"></div>
+
+    <!-- Action Transition FX: Katana Ink Slash, Ink Burst Splatter, Smoke, Shuriken -->
+    <div class="slash-flash" id="slashFlash"></div>
+    <div class="ink-burst" id="inkBurst">
+      <svg viewBox="0 0 800 800" class="ink-burst-svg">
+        <g fill="#1A1B19">
+          <circle cx="400" cy="400" r="150" opacity="0.22" />
+          <path d="M400 220 C470 190 560 250 580 340 C610 430 530 550 420 575 C310 595 210 510 215 395 C220 285 315 245 400 220 Z" opacity="0.18" />
+          <circle cx="210" cy="250" r="24" opacity="0.38" />
+          <circle cx="610" cy="270" r="19" opacity="0.35" />
+          <circle cx="585" cy="545" r="28" opacity="0.34" />
+          <circle cx="205" cy="535" r="18" opacity="0.35" />
+          <circle cx="410" cy="145" r="14" opacity="0.4" />
+          <circle cx="675" cy="405" r="15" opacity="0.38" />
+          <circle cx="135" cy="390" r="16" opacity="0.38" />
+        </g>
+        <g fill="#B83227">
+          <circle cx="535" cy="220" r="14" opacity="0.48" />
+          <circle cx="265" cy="575" r="16" opacity="0.45" />
+          <circle cx="635" cy="475" r="10" opacity="0.45" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="smoke-overlay" id="smokeOverlay">
+      <div class="smoke-puff p1"></div>
+      <div class="smoke-puff p2"></div>
+      <div class="smoke-puff p3"></div>
+      <div class="smoke-puff p4"></div>
+      <div class="smoke-puff p5"></div>
+    </div>
+
+    <div class="shuriken-fly" id="shurikenFly">
+      <svg viewBox="0 0 100 100" class="shuriken-svg">
+        <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="#656765" stroke="#1A1B19" stroke-width="3" />
+        <circle cx="50" cy="50" r="10" fill="#F4F0E6" stroke="#B83227" stroke-width="3" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Top Sumi & Hiiro Border -->
+  <div class="top-bar"></div>
+
+  <!-- Main Stage -->
+  <main class="stage" id="stage">
+
+    <!-- =====================================================
+         SCENE 1: Ninja Entrance (Authentic Sumi-e Fusuma Sliding Doors -> Title)
+         Steps: 0 (Fusuma closed + Ninja silhouette), 1 (Fusuma slides open -> REAL JAPANESE)
+    ====================================================== -->
+    <section class="scene active" id="scene-1" data-steps="2" data-note="Welcome to Japan! Today, I'm here to teach you real Japanese. Actually, I used to work as a ninja.">
+      <div class="fusuma-wrap">
+        <!-- Upper & Lower Wooden Kamoi / Shikii Rails -->
+        <div class="fusuma-rail rail-top"></div>
+        <div class="fusuma-rail rail-bottom"></div>
+
+        <!-- Left Fusuma Panel with Continuous Sumi-e Landscape Mural & Hikite -->
+        <div class="fusuma-door fusuma-left">
+          <div class="fusuma-inner-border">
+            <svg class="fusuma-mural" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
+              <!-- Gold/Silver subtle dust & Sumi mountain/pine painting on left panel -->
+              <circle cx="680" cy="240" r="120" fill="#B83227" opacity="0.16" />
+              <path d="M-20 900 L-20 560 Q180 410 420 545 Q640 430 820 530 L820 900 Z" fill="#1E2B3A" opacity="0.22" />
+              <path d="M-20 900 L-20 690 Q240 570 510 685 Q690 620 820 675 L820 900 Z" fill="#1A1B19" opacity="0.38" />
+              <!-- Bold Sumi Pine Branch reaching from left frame -->
+              <path d="M-10 310 Q180 265 350 325 Q450 355 540 315" fill="none" stroke="#1A1B19" stroke-width="18" stroke-linecap="round" opacity="0.55" />
+              <path d="M190 288 Q275 215 380 230" fill="none" stroke="#1A1B19" stroke-width="10" stroke-linecap="round" opacity="0.5" />
+              <ellipse cx="360" cy="215" rx="75" ry="26" fill="#1A1B19" opacity="0.42" />
+              <ellipse cx="535" cy="300" rx="88" ry="30" fill="#1A1B19" opacity="0.45" />
+              <ellipse cx="235" cy="335" rx="68" ry="24" fill="#1A1B19" opacity="0.38" />
+            </svg>
+            <!-- Traditional Recessed Metal Hikite Handle (Near Center Seam) -->
+            <div class="fusuma-hikite hikite-left">
+              <div class="hikite-rim">
+                <div class="hikite-indent"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Fusuma Panel with Matching Sumi-e Landscape Mural & Hikite -->
+        <div class="fusuma-door fusuma-right">
+          <div class="fusuma-inner-border">
+            <svg class="fusuma-mural" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
+              <path d="M-20 900 L-20 530 Q210 390 470 540 Q660 440 820 515 L820 900 Z" fill="#1E2B3A" opacity="0.22" />
+              <path d="M-20 900 L-20 675 Q220 590 480 695 Q660 610 820 660 L820 900 Z" fill="#1A1B19" opacity="0.38" />
+              <!-- Sumi Plum / Pine Branch from right frame -->
+              <path d="M810 250 Q620 220 460 280 Q360 315 280 285" fill="none" stroke="#1A1B19" stroke-width="16" stroke-linecap="round" opacity="0.52" />
+              <ellipse cx="450" cy="260" rx="82" ry="28" fill="#1A1B19" opacity="0.42" />
+              <ellipse cx="280" cy="272" rx="72" ry="25" fill="#1A1B19" opacity="0.45" />
+              <circle cx="340" cy="238" r="8" fill="#B83227" opacity="0.55" />
+              <circle cx="515" cy="228" r="6" fill="#B83227" opacity="0.5" />
+            </svg>
+            <!-- Traditional Recessed Metal Hikite Handle -->
+            <div class="fusuma-hikite hikite-right">
+              <div class="hikite-rim">
+                <div class="hikite-indent"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ninja Silhouette Standing Before the Fusuma -->
+        <div class="ninja-silhouette">
+          <div class="silhouette-moon"></div>
+          <svg viewBox="0 0 200 200" class="ninja-svg">
+            <circle cx="100" cy="82" r="46" fill="#1A1B19" />
+            <rect x="64" y="68" width="72" height="22" rx="10" fill="#F4F0E6" />
+            <path d="M76 77 L92 81 L76 83 Z" fill="#1A1B19" />
+            <path d="M124 77 L108 81 L124 83 Z" fill="#1A1B19" />
+            <rect x="54" y="54" width="92" height="10" rx="4" fill="#B83227" />
+            <path d="M142 58 Q175 48 190 66 Q172 68 144 65 Z" fill="#B83227" />
+            <path d="M142 62 Q170 68 184 86 Q165 80 142 68 Z" fill="#8C231B" />
+            <path d="M40 190 Q45 128 100 128 Q155 128 160 190 Z" fill="#1A1B19" />
+          </svg>
+          <div class="tap-hint">CLICK OR PRESS SPACE</div>
+        </div>
+      </div>
+
+      <div class="s1-content">
+        <div class="s1-enso-backdrop" aria-hidden="true">
+          <svg viewBox="0 0 400 400" class="hero-enso-svg">
+            <path d="M200 36 C295 32 368 106 364 202 C360 296 284 366 190 362 C98 358 34 282 40 188 C45 112 98 56 166 42"
+                  fill="none" stroke="#1A1B19" stroke-opacity="0.13" stroke-width="28" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="hanko-seal">忍</div>
+        <div class="calli-kicker">NINJA CRASH COURSE</div>
+        <h1 class="mega-title">REAL JAPANESE</h1>
+        <div class="brush-line"></div>
+        <p class="subtitle-ink">Welcome to Japan!</p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCENE 2: Sealed Paulownia Chest (古びた桐箱) -> Lid Flies Off in Smoke -> Scroll Unrolls -> 3 Words
+         Steps: 0 (Trembling sealed Kiribako chest), 1 (Lid pops off + scroll rises & unrolls), 2 (3 words float up)
+    ====================================================== -->
+    <section class="scene" id="scene-2" data-steps="3" data-note="Before visiting Japan, you probably opened a Japanese textbook or sacred scroll and learned Konnichiwa, Arigatou, and Sayounara.">
+      <div class="scene-label">SACRED RELIC &nbsp;—&nbsp; BEGINNER'S CHEST</div>
+
+      <!-- Ancient Trembling Paulownia / Lacquer Treasure Box (古びた桐箱・秘伝箱) -->
+      <div class="kiribako-wrap">
+        <div class="kiribako-box">
+          <!-- Glowing Golden/Crimson Aura Inside the Box -->
+          <div class="kiri-inner-glow"></div>
+
+          <!-- Lid that Rattles and Flies Off on Step 1 -->
+          <div class="kiri-lid">
+            <div class="kiri-corner kc-l"></div>
+            <div class="kiri-corner kc-r"></div>
+            <div class="kiri-lid-ribbon"></div>
+          </div>
+
+          <!-- Chest Body with Sumi Calligraphy & Crimson Paper Seal (封) -->
+          <div class="kiri-body">
+            <div class="kiri-corner-bot kcb-l"></div>
+            <div class="kiri-corner-bot kcb-r"></div>
+
+            <!-- Vertical Paper Talisman Seal Across Lid Seam -->
+            <div class="kiri-ofuda">
+              <span>封</span>
+            </div>
+
+            <!-- Braided Crimson Sanada-himo Cord & Knot -->
+            <div class="kiri-cord-h"></div>
+            <div class="kiri-knot"></div>
+
+            <!-- Bold Sumi Ink Inscription on Paulownia Wood -->
+            <div class="kiri-inscription">
+              <div class="ki-en">JAPANESE FOR BEGINNERS</div>
+              <div class="ki-jp">秘伝・初級日本語之箱</div>
+            </div>
+          </div>
+        </div>
+        <div class="kiri-shadow"></div>
+      </div>
+
+      <!-- Unrolling Ninja Makimono (Handscroll) Stage -->
+      <div class="scroll-stage">
+        <div class="makimono">
+          <!-- Left Brocade Roller -->
+          <div class="makimono-roller roller-left">
+            <div class="roller-cap cap-top"></div>
+            <div class="roller-rod"></div>
+            <div class="roller-cap cap-bottom"></div>
+          </div>
+
+          <!-- Unrolling Washi Parchment Body -->
+          <div class="makimono-paper">
+            <div class="makimono-brocade brocade-left"></div>
+            <div class="makimono-parchment">
+              <div class="maki-watermark">巻</div>
+              <div class="maki-header">BASIC JAPANESE &nbsp;・&nbsp; 初級之巻</div>
+              <div class="maki-ink-lines">
+                <span class="maki-stroke s-long"></span>
+                <span class="maki-stroke s-mid"></span>
+                <span class="maki-stroke s-long"></span>
+                <span class="maki-stroke s-short"></span>
+              </div>
+              <div class="maki-hanko">極秘</div>
+            </div>
+            <div class="makimono-brocade brocade-right"></div>
+          </div>
+
+          <!-- Right Wooden Dowel Roller -->
+          <div class="makimono-roller roller-right">
+            <div class="roller-cap cap-top"></div>
+            <div class="roller-rod"></div>
+            <div class="roller-cap cap-bottom"></div>
+          </div>
+        </div>
+
+        <!-- Floating 3 Words Rising out of the Unrolled Scroll -->
+        <div class="floating-words">
+          <div class="float-card fc-1">
+            <div class="fc-en">Konnichiwa</div>
+            <div class="fc-jp">こんにちは</div>
+          </div>
+          <div class="float-card fc-2">
+            <div class="fc-en">Arigatou</div>
+            <div class="fc-jp">ありがとう</div>
+          </div>
+          <div class="float-card fc-3">
+            <div class="fc-en">Sayounara</div>
+            <div class="fc-jp">さようなら</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCENE 3: Shuriken Strike All 3 Words + "It's not real Japanese."
+         Steps: 0 (3 words), 1 (Shuriken strike all 3), 2 ("It's not real Japanese.")
+    ====================================================== -->
+    <section class="scene" id="scene-3" data-steps="3" data-note="However, textbooks often lie to you. It's not real Japanese!">
+      <div class="scene-label">REALITY CHECK</div>
+
+      <div class="x-cards-row">
+        <div class="x-card xc-1">
+          <div class="xc-en">Konnichiwa</div>
+          <div class="xc-jp">こんにちは</div>
+          <div class="shuriken-hit">
+            <svg viewBox="0 0 100 100" class="hit-svg">
+              <path d="M50 2 L62 38 L98 50 L62 62 L50 98 L38 62 L2 50 L38 38 Z" fill="#656765" stroke="#1A1B19" stroke-width="3" />
+              <circle cx="50" cy="50" r="10" fill="#F4F0E6" stroke="#B83227" stroke-width="3.5" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="x-card xc-2">
+          <div class="xc-en">Arigatou</div>
+          <div class="xc-jp">ありがとう</div>
+          <div class="shuriken-hit">
+            <svg viewBox="0 0 100 100" class="hit-svg">
+              <path d="M50 2 L62 38 L98 50 L62 62 L50 98 L38 62 L2 50 L38 38 Z" fill="#656765" stroke="#1A1B19" stroke-width="3" />
+              <circle cx="50" cy="50" r="10" fill="#F4F0E6" stroke="#B83227" stroke-width="3.5" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="x-card xc-3">
+          <div class="xc-en">Sayounara</div>
+          <div class="xc-jp">さようなら</div>
+          <div class="shuriken-hit">
+            <svg viewBox="0 0 100 100" class="hit-svg">
+              <path d="M50 2 L62 38 L98 50 L62 62 L50 98 L38 62 L2 50 L38 38 Z" fill="#656765" stroke="#1A1B19" stroke-width="3" />
+              <circle cx="50" cy="50" r="10" fill="#F4F0E6" stroke="#B83227" stroke-width="3.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="not-real-banner">
+        <div class="nrb-brush-bg"></div>
+        <div class="nrb-main">It's <span class="text-hiiro">not</span> real Japanese.</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCENE 4: Konnichiwa -> Otsukaresama -> Tired Illustration
+         Steps: 0 (Konnichiwa), 1 (-> Otsukaresama), 2 (Tired illustration)
+    ====================================================== -->
+    <section class="scene" id="scene-4" data-steps="3" data-note="Forget Konnichiwa—strangers only. In real life we say Otsukaresama! Literally 'You must be exhausted.' Especially use it to JF staff!">
+      <div class="scene-label">I &nbsp;—&nbsp; GREETING</div>
+
+      <div class="transform-layout">
+        <div class="transform-left">
+          <div class="old-word-wrap">
+            <span class="old-word-en">Konnichiwa</span>
+            <span class="old-word-jp">こんにちは</span>
+          </div>
+          <div class="big-arrow-down">↓</div>
+          <div class="new-word-wrap">
+            <div class="new-word-en">Otsukaresama</div>
+            <div class="new-word-jp">お疲れ様です</div>
+          </div>
+          <div class="meaning-line">"You must be exhausted."</div>
+        </div>
+
+        <div class="illust-panel">
+          <div class="illust-frame">
+            <img src="assets/tired.png" alt="Exhausted office worker" class="illust-img" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCENE 5: Arigatou -> Sumimasen -> Apologizing Illustration
+         Steps: 0 (Arigatou), 1 (-> Sumimasen), 2 (Apologizing illustration)
+    ====================================================== -->
+    <section class="scene" id="scene-5" data-steps="3" data-note="Arigatou works, but we also often say Sumimasen to express gratitude. It means 'I'm sorry.' We love apologizing.">
+      <div class="scene-label">II &nbsp;—&nbsp; THANK YOU</div>
+
+      <div class="transform-layout">
+        <div class="transform-left">
+          <div class="old-word-wrap">
+            <span class="old-word-en old-keep">Arigatou</span>
+            <span class="old-word-jp">ありがとう</span>
+          </div>
+          <div class="big-arrow-down">↓</div>
+          <div class="new-word-wrap">
+            <div class="new-word-en">Sumimasen</div>
+            <div class="new-word-jp">すみません</div>
+          </div>
+          <div class="meaning-line">"I'm sorry."</div>
+        </div>
+
+        <div class="illust-panel slide-in-dogeza">
+          <div class="illust-frame">
+            <img src="assets/apologize.png" alt="Apologizing office worker" class="illust-img" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCENE 6: Sayounara -> Mata ne! (Unified Sumi-e Style)
+         Steps: 0 (Sayounara), 1 (-> Mata ne!)
+    ====================================================== -->
+    <section class="scene" id="scene-6" data-steps="2" data-note="Sayounara implies 'I will never meet you again.' Save it for enemies—or Japanese friends who refused ninja costumes. Use Mata ne with friends!">
+      <div class="scene-label">III &nbsp;—&nbsp; GOODBYE</div>
+
+      <div class="transform-center">
+        <div class="old-word-wrap center-wrap">
+          <span class="old-word-en">Sayounara</span>
+          <span class="old-word-jp">さようなら</span>
+        </div>
+        <div class="sayounara-sub">"I will never meet you again."</div>
+        <div class="big-arrow-down center-arrow">↓</div>
+        <div class="new-word-wrap center-new">
+          <div class="new-word-en">Mata ne!</div>
+          <div class="new-word-jp">またね！</div>
+        </div>
+        <div class="meaning-line center-meaning">"See you later."</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCENE 7: Compliments + Expanded Extra Allowance Gag!
+         Steps:
+           0: Kirei desu ne / Ikemen desu ne
+           1: Target JF Staff: Sawada-san & Okubo-san
+           2: Secret Mission Result -> EXTRA ALLOWANCE!! (Pochi-bukuro + Koban Gold Rain!)
+    ====================================================== -->
+    <section class="scene" id="scene-7" data-steps="3" data-note="For women: Kirei desu ne. For men: Ikemen desu ne. Step 2: Say them to Sawada-san & Okubo-san! Step 3: Boom—extra allowance from their own pocket money!">
+      <div class="scene-label">IV &nbsp;—&nbsp; COMPLIMENTS</div>
+
+      <!-- Step 0 & 1: Two Compliment Hanging Scrolls -->
+      <div class="compliment-grid">
+        <div class="comp-scroll">
+          <div class="cc-role">FOR WOMEN</div>
+          <div class="cc-en">Kirei desu ne</div>
+          <div class="cc-jp">綺麗ですね</div>
+          <div class="cc-mean">"You're beautiful."</div>
+        </div>
+        <div class="comp-scroll">
+          <div class="cc-role">FOR MEN</div>
+          <div class="cc-en">Ikemen desu ne</div>
+          <div class="cc-jp">イケメンですね</div>
+          <div class="cc-mean">"You're handsome."</div>
+        </div>
+      </div>
+
+      <!-- Step 1: Target Staff Line -->
+      <div class="bonus-line">
+        <span class="bl-badge">TARGET</span>
+        <span class="bl-item"><strong>Sawada-san</strong> → "Kirei desu ne"</span>
+        <span class="bl-sep">|</span>
+        <span class="bl-item"><strong>Okubo-san</strong> → "Ikemen desu ne"</span>
+      </div>
+
+      <!-- Step 2: Big Allowance Jackpot Climax (Pochi-bukuro + Koban Gold Coins!) -->
+      <div class="allowance-stage">
+        <!-- Falling Edo Koban Gold Coins -->
+        <div class="koban-rain" aria-hidden="true">
+          <div class="koban k-1"><span>千万両</span></div>
+          <div class="koban k-2"><span>小判</span></div>
+          <div class="koban k-3"><span>¥10,000</span></div>
+          <div class="koban k-4"><span>千万両</span></div>
+          <div class="koban k-5"><span>小判</span></div>
+          <div class="koban k-6"><span>¥10,000</span></div>
+        </div>
+
+        <div class="allowance-targets-mini">
+          <span><strong>Sawada-san</strong> ("Kirei desu ne")</span>
+          <span class="atm-plus">+</span>
+          <span><strong>Okubo-san</strong> ("Ikemen desu ne")</span>
+        </div>
+
+        <div class="allowance-arrow">↓</div>
+
+        <div class="allowance-card">
+          <!-- Japanese Pochi-bukuro (Allowance Envelope) SVG -->
+          <div class="pochibukuro-wrap">
+            <svg viewBox="0 0 150 210" class="pochibukuro-svg">
+              <!-- Yen bills peeking out of top -->
+              <rect x="26" y="6" width="98" height="46" rx="3" fill="#EAE3D2" stroke="#1A1B19" stroke-width="2.5" transform="rotate(-5 75 25)" />
+              <text x="73" y="30" text-anchor="middle" font-size="16" font-weight="900" fill="#1E2B3A" transform="rotate(-5 75 25)">¥10,000</text>
+              <!-- Envelope body -->
+              <rect x="18" y="36" width="114" height="164" rx="6" fill="#FBF9F4" stroke="#1A1B19" stroke-width="3.5" />
+              <!-- Decorative Hiiro border & Mizuhiki knot -->
+              <rect x="26" y="44" width="98" height="148" rx="3" fill="none" stroke="#B83227" stroke-width="1.8" stroke-opacity="0.55" />
+              <line x1="18" y1="106" x2="132" y2="106" stroke="#B83227" stroke-width="4" />
+              <line x1="18" y1="112" x2="132" y2="112" stroke="#D4AF37" stroke-width="3" />
+              <!-- Mizuhiki bow -->
+              <ellipse cx="63" cy="109" rx="14" ry="8" fill="none" stroke="#B83227" stroke-width="3.2" transform="rotate(-18 63 109)" />
+              <ellipse cx="87" cy="109" rx="14" ry="8" fill="none" stroke="#B83227" stroke-width="3.2" transform="rotate(18 87 109)" />
+              <circle cx="75" cy="109" r="5.5" fill="#D4AF37" stroke="#1A1B19" stroke-width="2" />
+              <!-- Vertical calligraphy label: お小遣い -->
+              <text x="75" y="142" text-anchor="middle" font-size="19" font-weight="800" fill="#1A1B19" style="font-family: 'Yuji Syuku', serif;">お小遣い</text>
+              <text x="75" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#B83227">BONUS</text>
+            </svg>
+          </div>
+
+          <div class="allowance-copy">
+            <div class="ac-kicker">SECRET MISSION REWARD</div>
+            <div class="ac-main">EXTRA ALLOWANCE!</div>
+            <div class="ac-sub">Straight from their own pocket money!</div>
+            <div class="ac-meter">
+              <span class="acm-step">Compliment × 1 → <strong>+¥1,000</strong></span>
+              <span class="acm-sep">/</span>
+              <span class="acm-step acm-hot">Combo × 3 → <strong>+¥10,000?!</strong></span>
+            </div>
+          </div>
+
+          <div class="allowance-stamp">大入</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCENE 8: Closing (Words Only -> Sayounara! -> Vanish)
+         Steps: 0 (Quick Review words only), 1 (Sayounara!), 2 (Vanish)
+    ====================================================== -->
+    <section class="scene" id="scene-8" data-steps="3" data-note="Quick review: Otsukaresama, Sumimasen, Mata ne, Kirei desu ne, Ikemen desu ne. Now, it's time to go. Sayounara!">
+      <!-- Step 0: Words Only -->
+      <div class="s8-review">
+        <div class="scene-label">QUICK REVIEW</div>
+        <div class="review-words-only">
+          <div class="rw-item">
+            <span class="rw-en">Otsukaresama</span>
+            <span class="rw-jp">お疲れ様です</span>
+          </div>
+          <div class="rw-item">
+            <span class="rw-en">Sumimasen</span>
+            <span class="rw-jp">すみません</span>
+          </div>
+          <div class="rw-item">
+            <span class="rw-en">Mata ne!</span>
+            <span class="rw-jp">またね！</span>
+          </div>
+          <div class="rw-item">
+            <span class="rw-en">Kirei desu ne / Ikemen desu ne</span>
+            <span class="rw-jp">綺麗ですね・イケメンですね</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Sayounara Punchline -->
+      <div class="s8-punchline">
+        <div class="hanko-seal">忍</div>
+        <div class="calli-kicker">TIME TO GO</div>
+        <div class="mega-title punch-text">Sayounara!</div>
+        <div class="brush-line"></div>
+        <div class="punch-jp">さようなら</div>
+      </div>
+
+      <!-- Step 2: Vanished -->
+      <div class="s8-vanished">
+        <div class="hanko-seal seal-large">忍</div>
+        <div class="vanish-text">— FIN —</div>
+        <div class="vanish-sub">Sayounara!</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Presenter Notes Drawer (Toggle with N key) -->
+  <aside class="notes-bar" id="notesBar">
+    <span class="notes-tag">SCRIPT</span>
+    <span id="notesText"></span>
+  </aside>
+
+  <!-- Minimal HUD Controls -->
+  <nav class="hud" aria-label="Presentation controls">
+    <button class="hud-btn" id="prevBtn" title="Previous (←)">◀</button>
+    <div class="hud-dots" id="hudDots"></div>
+    <span class="hud-counter" id="hudCounter">1 / 8</span>
+    <button class="hud-btn" id="nextBtn" title="Next (→ / Space)">▶</button>
+    <button class="hud-btn" id="notesBtn" title="Toggle Script Notes (N)">N</button>
+    <button class="hud-btn" id="fsBtn" title="Fullscreen (F)">⛶</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

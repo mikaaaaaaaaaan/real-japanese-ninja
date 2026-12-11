@@ -423,84 +423,112 @@
       });
     }
 
-    // Scene 3 Step 1: 3 HEAVY cinematic Shuriken strikes! ("ZASHU-KIIIN!! × 3")
+    // Scene 3 Step 1: 3 LOW, HEAVY DAMAGE HITS! ("DA! DA! DA!!" / fighting-game combo body blow)
     sfxTripleShurikenHit() {
       if (!this.ctx || !this.unlocked) return;
       [0.04, 0.19, 0.34].forEach((d, idx) => {
-        this.sfxHeavyShurikenImpact(d, 0.96 + idx * 0.08, idx === 2);
+        this.sfxDamageBlow(d, idx === 2);
       });
     }
 
-    // Loud, crisp anime/cinema-grade shuriken blade slash + steel resonance + heavy wooden impact
-    sfxHeavyShurikenImpact(delay = 0, pitchMult = 1, isFinal = false) {
+    // Heavy low-end fighting-game / anime body-blow damage impact ("DA!!") — no shrill high ringing!
+    sfxDamageBlow(delay = 0, isFinal = false) {
       if (!this.ctx || !this.unlocked) return;
       const t = this.ctx.currentTime + delay;
 
-      // 1. Razor-sharp high-velocity air cut ("SHHHK!")
+      // Soft-clipping waveshaper curve for punchy arcade damage crunch
+      if (!this.punchCurve) {
+        const n = 256;
+        this.punchCurve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          this.punchCurve[i] = Math.tanh(x * 3.4);
+        }
+      }
+
+      const drive = this.ctx.createWaveShaper();
+      drive.curve = this.punchCurve;
+      drive.oversample = '2x';
+      const outGain = this.ctx.createGain();
+      outGain.gain.value = isFinal ? 1.0 : 0.88;
+      drive.connect(outGain).connect(this.sfxGain);
+
+      // 1. Massive chest-thump sub-bass drop (175 Hz -> 38 Hz)
+      const sub = this.ctx.createOscillator();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(isFinal ? 190 : 170, t);
+      sub.frequency.exponentialRampToValueAtTime(38, t + (isFinal ? 0.24 : 0.16));
+      const subGain = this.ctx.createGain();
+      subGain.gain.setValueAtTime(1.1, t);
+      subGain.gain.exponentialRampToValueAtTime(0.001, t + (isFinal ? 0.28 : 0.18));
+      sub.connect(subGain).connect(drive);
+      sub.start(t);
+      sub.stop(t + 0.3);
+
+      // 2. Gritty low-mid "DA!" punch transient (sawtooth 240 Hz -> 52 Hz, low-passed at 620 Hz)
+      const punch = this.ctx.createOscillator();
+      punch.type = 'sawtooth';
+      punch.frequency.setValueAtTime(240, t);
+      punch.frequency.exponentialRampToValueAtTime(52, t + 0.095);
+      const pf = this.ctx.createBiquadFilter();
+      pf.type = 'lowpass';
+      pf.frequency.setValueAtTime(680, t);
+      pf.frequency.exponentialRampToValueAtTime(160, t + 0.11);
+      const pg = this.ctx.createGain();
+      pg.gain.setValueAtTime(0.85, t);
+      pg.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      punch.connect(pf).connect(pg).connect(drive);
+      punch.start(t);
+      punch.stop(t + 0.13);
+
+      // 3. Heavy low-filtered impact crunch noise (no high-frequency hiss or ringing)
+      const slam = this.ctx.createBufferSource();
+      slam.buffer = this.noiseBuf;
+      const nf = this.ctx.createBiquadFilter();
+      nf.type = 'bandpass';
+      nf.frequency.setValueAtTime(360, t);
+      nf.frequency.exponentialRampToValueAtTime(130, t + 0.11);
+      nf.Q.value = 0.85;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(1.05, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + (isFinal ? 0.16 : 0.11));
+      slam.connect(nf).connect(ng).connect(drive);
+      slam.start(t);
+      slam.stop(t + 0.18);
+
+      // 4. Reinforce with deep O-daiko body thud
+      this.playTaiko(true, isFinal ? 0.92 : 0.72, this.sfxGain, delay + 0.005);
+    }
+
+    // Sharp katana unsheathe/slash for Scene 8 finale
+    sfxMetalStrike(delay = 0, pitchMult = 1) {
+      if (!this.ctx || !this.unlocked) return;
+      const t = this.ctx.currentTime + delay;
+
       const slash = this.ctx.createBufferSource();
       slash.buffer = this.noiseBuf;
       const sf = this.ctx.createBiquadFilter();
       sf.type = 'bandpass';
-      sf.frequency.setValueAtTime(1100, t);
-      sf.frequency.exponentialRampToValueAtTime(5600, t + 0.065);
-      sf.Q.value = 1.1;
+      sf.frequency.setValueAtTime(900, t);
+      sf.frequency.exponentialRampToValueAtTime(3600, t + 0.08);
       const sg = this.ctx.createGain();
-      sg.gain.setValueAtTime(0.01, t);
-      sg.gain.linearRampToValueAtTime(0.95, t + 0.025);
+      sg.gain.setValueAtTime(0.45, t);
       sg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
       slash.connect(sf).connect(sg).connect(this.sfxGain);
       slash.start(t);
       slash.stop(t + 0.14);
 
-      // 2. Forged steel blade ring (inharmonic FM-like metallic partials + shimmer)
-      const hitTime = t + 0.038;
-      const partials = [
-        { f: 1420, dur: 0.52, amp: 0.52, type: 'triangle' },
-        { f: 2380, dur: 0.62, amp: 0.48, type: 'sine' },
-        { f: 3690, dur: 0.55, amp: 0.38, type: 'sine' },
-        { f: 5180, dur: 0.42, amp: 0.28, type: 'sine' },
-        { f: 6840, dur: 0.30, amp: 0.18, type: 'sine' }
-      ];
-      partials.forEach((p) => {
+      [1480, 2420, 3680].forEach((freq, i) => {
         const osc = this.ctx.createOscillator();
-        osc.type = p.type;
-        // Slight metallic pitch bite on impact
-        osc.frequency.setValueAtTime(p.f * pitchMult * 1.045, hitTime);
-        osc.frequency.exponentialRampToValueAtTime(p.f * pitchMult, hitTime + 0.03);
-
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * pitchMult, t + 0.03);
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(p.amp, hitTime);
-        g.gain.exponentialRampToValueAtTime(0.0008, hitTime + p.dur);
+        g.gain.setValueAtTime(0.24 / (i + 1), t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
         osc.connect(g).connect(this.sfxGain);
-        osc.start(hitTime);
-        osc.stop(hitTime + p.dur + 0.02);
+        osc.start(t + 0.03);
+        osc.stop(t + 0.38);
       });
-
-      // 3. Crisp metallic transient snap (steel biting into wood target)
-      const bite = this.ctx.createOscillator();
-      bite.type = 'sawtooth';
-      bite.frequency.setValueAtTime(980 * pitchMult, hitTime);
-      bite.frequency.exponentialRampToValueAtTime(210, hitTime + 0.075);
-      const bg = this.ctx.createGain();
-      bg.gain.setValueAtTime(0.65, hitTime);
-      bg.gain.exponentialRampToValueAtTime(0.001, hitTime + 0.085);
-      bite.connect(bg).connect(this.sfxGain);
-      bite.start(hitTime);
-      bite.stop(hitTime + 0.09);
-
-      // 4. Deep sub-bass + Taiko punch so every strike feels massive!
-      this.playTaiko(true, isFinal ? 0.95 : 0.76, this.sfxGain, delay + 0.035);
-      this.playTaiko(false, 0.7, this.sfxGain, delay + 0.038);
-
-      // 5. Final 3rd strike adds a dramatic power shamisen accent + long steel tail
-      if (isFinal) {
-        this.playShamisen(146.83, 0.75, 0.46, this.sfxGain, delay + 0.045);
-        this.playShamisen(293.66, 0.65, 0.36, this.sfxGain, delay + 0.055);
-      }
-    }
-
-    sfxMetalStrike(delay = 0, pitchMult = 1) {
-      this.sfxHeavyShurikenImpact(delay, pitchMult, true);
     }
 
     // Scene 3 Step 2: Heavy stamp "It's NOT real Japanese."

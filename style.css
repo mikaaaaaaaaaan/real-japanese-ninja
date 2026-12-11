@@ -1683,7 +1683,7 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
    SCENE 8: CLOSING (WORDS ONLY -> SAYOUNARA -> FIN)
 ========================================================= */
 
-.s8-review, .s8-punchline, .s8-vanished {
+.s8-review, .s8-punchline {
   position: absolute;
   inset: 0;
   display: flex;
@@ -1694,14 +1694,13 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
   transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.s8-punchline, .s8-vanished {
+.s8-punchline {
   opacity: 0;
-  transform: scale(0.9);
+  transform: scale(0.88);
   pointer-events: none;
 }
 
-#scene-8[data-step="1"] .s8-review,
-#scene-8[data-step="2"] .s8-review {
+#scene-8[data-step="1"] .s8-review {
   opacity: 0;
   transform: scale(0.92);
   pointer-events: none;
@@ -1711,18 +1710,7 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
-}
-
-#scene-8[data-step="2"] .s8-punchline {
-  opacity: 0;
-  transform: scale(1.15);
-  pointer-events: none;
-}
-
-#scene-8[data-step="2"] .s8-vanished {
-  opacity: 1;
-  transform: scale(1);
-  transition-delay: 0.35s;
+  transition-delay: 0.14s;
 }
 
 .review-words-only {
@@ -1778,19 +1766,11 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
 }
 
 .vanish-text {
-  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
   font-weight: 900;
-  letter-spacing: 0.3em;
-  color: var(--shikkoku);
-  margin-top: 10px;
-}
-
-.vanish-sub {
-  margin-top: 14px;
-  font-size: clamp(1.3rem, 2.4vw, 2rem);
-  font-weight: 700;
+  letter-spacing: 0.32em;
   color: var(--hiiro);
-  letter-spacing: 0.14em;
+  margin-top: 22px;
 }
 
 /* =========================================================

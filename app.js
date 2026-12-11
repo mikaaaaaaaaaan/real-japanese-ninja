@@ -146,21 +146,18 @@
       return;
     }
 
-    // Scene 4: Konnichiwa -> Otsukaresama + Exhausted illustration (simultaneous!)
+    // Scene 4: Konnichiwa -> Otsukaresama + Exhausted illustration (simultaneous, silent!)
     if (sceneIdx === 3 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
-      audio?.sfxHeavyShurikenImpact(0, 1.05, false);
-      setTimeout(() => audio?.sfxExhaustedSlump(), 220);
       return;
     }
 
-    // Scene 5: Arigatou -> Sumimasen + Sliding Dogeza illustration (simultaneous!)
+    // Scene 5: Arigatou -> Sumimasen + Sliding Dogeza illustration (simultaneous, silent!)
     if (sceneIdx === 4 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
       triggerShake();
-      audio?.sfxSlidingDogeza();
       return;
     }
 
@@ -168,7 +165,7 @@
     if (sceneIdx === 5 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
-      audio?.sfxHeavyShurikenImpact(0, 1.08, false);
+      audio?.sfxShurikenWhoosh();
       return;
     }
 
@@ -185,17 +182,14 @@
       return;
     }
 
-    // Scene 8: Quick Review -> Sayounara Katana slash -> Smoke bomb vanish!
+    // Scene 8: Quick Review -> Combined Sayounara! + Smoke Bomb Finale!
     if (sceneIdx === 7 && stepIdx === 1) {
       triggerFx(slashFlash);
       triggerFx(inkBurst);
+      triggerFx(smokeOverlay);
       triggerShake();
       audio?.sfxKatanaSlash();
-      return;
-    }
-    if (sceneIdx === 7 && stepIdx === 2) {
-      triggerFx(smokeOverlay);
-      audio?.sfxSmokeBomb();
+      audio?.sfxSmokeBomb(0.14);
       return;
     }
 

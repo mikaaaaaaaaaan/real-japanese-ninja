@@ -26,16 +26,26 @@
       if (!AudioCtx) return;
 
       this.ctx = new AudioCtx();
+
+      // Punchy dynamics compressor so loud sword/shuriken impacts hit hard without harsh clipping
+      this.comp = this.ctx.createDynamicsCompressor();
+      this.comp.threshold.value = -10;
+      this.comp.knee.value = 12;
+      this.comp.ratio.value = 4;
+      this.comp.attack.value = 0.002;
+      this.comp.release.value = 0.18;
+      this.comp.connect(this.ctx.destination);
+
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.85;
-      this.master.connect(this.ctx.destination);
+      this.master.gain.value = this.muted ? 0 : 0.95;
+      this.master.connect(this.comp);
 
       this.bgmGain = this.ctx.createGain();
       this.bgmGain.gain.value = 0.42;
       this.bgmGain.connect(this.master);
 
       this.sfxGain = this.ctx.createGain();
-      this.sfxGain.gain.value = 0.92;
+      this.sfxGain.gain.value = 1.05;
       this.sfxGain.connect(this.master);
 
       // Pre-generate 2.5s white noise buffer for wind, sliding paper, smoke & percussion
@@ -66,7 +76,7 @@
       if (this.ctx && this.master) {
         const now = this.ctx.currentTime;
         this.master.gain.cancelScheduledValues(now);
-        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.85, now, 0.03);
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.95, now, 0.03);
       }
       if (!this.muted) {
         this.unlock();
@@ -413,45 +423,84 @@
       });
     }
 
-    // Scene 3 Step 1: 3 rapid metallic Shuriken hits! ("Shing! Shing! Shing!")
+    // Scene 3 Step 1: 3 HEAVY cinematic Shuriken strikes! ("ZASHU-KIIIN!! × 3")
     sfxTripleShurikenHit() {
       if (!this.ctx || !this.unlocked) return;
       [0.04, 0.19, 0.34].forEach((d, idx) => {
-        this.sfxMetalStrike(d, 1 + idx * 0.06);
+        this.sfxHeavyShurikenImpact(d, 0.96 + idx * 0.08, idx === 2);
       });
     }
 
-    sfxMetalStrike(delay = 0, pitchMult = 1) {
+    // Loud, crisp anime/cinema-grade shuriken blade slash + steel resonance + heavy wooden impact
+    sfxHeavyShurikenImpact(delay = 0, pitchMult = 1, isFinal = false) {
       if (!this.ctx || !this.unlocked) return;
       const t = this.ctx.currentTime + delay;
 
-      // Air slash whoosh
-      const whoosh = this.ctx.createBufferSource();
-      whoosh.buffer = this.noiseBuf;
-      const wf = this.ctx.createBiquadFilter();
-      wf.type = 'bandpass';
-      wf.frequency.setValueAtTime(900, t);
-      wf.frequency.exponentialRampToValueAtTime(3800, t + 0.08);
-      const wg = this.ctx.createGain();
-      wg.gain.setValueAtTime(0.32, t);
-      wg.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-      whoosh.connect(wf).connect(wg).connect(this.sfxGain);
-      whoosh.start(t);
-      whoosh.stop(t + 0.11);
+      // 1. Razor-sharp high-velocity air cut ("SHHHK!")
+      const slash = this.ctx.createBufferSource();
+      slash.buffer = this.noiseBuf;
+      const sf = this.ctx.createBiquadFilter();
+      sf.type = 'bandpass';
+      sf.frequency.setValueAtTime(1100, t);
+      sf.frequency.exponentialRampToValueAtTime(5600, t + 0.065);
+      sf.Q.value = 1.1;
+      const sg = this.ctx.createGain();
+      sg.gain.setValueAtTime(0.01, t);
+      sg.gain.linearRampToValueAtTime(0.95, t + 0.025);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      slash.connect(sf).connect(sg).connect(this.sfxGain);
+      slash.start(t);
+      slash.stop(t + 0.14);
 
-      // High metallic shuriken ring + wooden thud
-      [2650, 3980, 5420].forEach((freq, i) => {
+      // 2. Forged steel blade ring (inharmonic FM-like metallic partials + shimmer)
+      const hitTime = t + 0.038;
+      const partials = [
+        { f: 1420, dur: 0.52, amp: 0.52, type: 'triangle' },
+        { f: 2380, dur: 0.62, amp: 0.48, type: 'sine' },
+        { f: 3690, dur: 0.55, amp: 0.38, type: 'sine' },
+        { f: 5180, dur: 0.42, amp: 0.28, type: 'sine' },
+        { f: 6840, dur: 0.30, amp: 0.18, type: 'sine' }
+      ];
+      partials.forEach((p) => {
         const osc = this.ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq * pitchMult, t + 0.04);
+        osc.type = p.type;
+        // Slight metallic pitch bite on impact
+        osc.frequency.setValueAtTime(p.f * pitchMult * 1.045, hitTime);
+        osc.frequency.exponentialRampToValueAtTime(p.f * pitchMult, hitTime + 0.03);
+
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.22 / (i + 1), t + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+        g.gain.setValueAtTime(p.amp, hitTime);
+        g.gain.exponentialRampToValueAtTime(0.0008, hitTime + p.dur);
         osc.connect(g).connect(this.sfxGain);
-        osc.start(t + 0.04);
-        osc.stop(t + 0.38);
+        osc.start(hitTime);
+        osc.stop(hitTime + p.dur + 0.02);
       });
-      this.playTaiko(false, 0.35, this.sfxGain, 0.045);
+
+      // 3. Crisp metallic transient snap (steel biting into wood target)
+      const bite = this.ctx.createOscillator();
+      bite.type = 'sawtooth';
+      bite.frequency.setValueAtTime(980 * pitchMult, hitTime);
+      bite.frequency.exponentialRampToValueAtTime(210, hitTime + 0.075);
+      const bg = this.ctx.createGain();
+      bg.gain.setValueAtTime(0.65, hitTime);
+      bg.gain.exponentialRampToValueAtTime(0.001, hitTime + 0.085);
+      bite.connect(bg).connect(this.sfxGain);
+      bite.start(hitTime);
+      bite.stop(hitTime + 0.09);
+
+      // 4. Deep sub-bass + Taiko punch so every strike feels massive!
+      this.playTaiko(true, isFinal ? 0.95 : 0.76, this.sfxGain, delay + 0.035);
+      this.playTaiko(false, 0.7, this.sfxGain, delay + 0.038);
+
+      // 5. Final 3rd strike adds a dramatic power shamisen accent + long steel tail
+      if (isFinal) {
+        this.playShamisen(146.83, 0.75, 0.46, this.sfxGain, delay + 0.045);
+        this.playShamisen(293.66, 0.65, 0.36, this.sfxGain, delay + 0.055);
+      }
+    }
+
+    sfxMetalStrike(delay = 0, pitchMult = 1) {
+      this.sfxHeavyShurikenImpact(delay, pitchMult, true);
     }
 
     // Scene 3 Step 2: Heavy stamp "It's NOT real Japanese."

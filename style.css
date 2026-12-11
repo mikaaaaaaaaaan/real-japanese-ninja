@@ -1348,36 +1348,32 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
 }
 
 #scene-4[data-step="1"] .big-arrow-down,
-#scene-4[data-step="2"] .big-arrow-down,
 #scene-5[data-step="1"] .big-arrow-down,
-#scene-5[data-step="2"] .big-arrow-down,
 #scene-6[data-step="1"] .big-arrow-down {
   opacity: 1;
   transform: translateY(0);
 }
 
 #scene-4[data-step="1"] .new-word-wrap,
-#scene-4[data-step="2"] .new-word-wrap,
 #scene-5[data-step="1"] .new-word-wrap,
-#scene-5[data-step="2"] .new-word-wrap,
 #scene-6[data-step="1"] .new-word-wrap {
   opacity: 1;
   transform: translate(0, 0);
 }
 
-#scene-4[data-step="2"] .meaning-line,
-#scene-5[data-step="2"] .meaning-line,
+#scene-4[data-step="1"] .meaning-line,
+#scene-5[data-step="1"] .meaning-line,
 #scene-6[data-step="1"] .meaning-line {
   opacity: 1;
   transform: translateY(0);
 }
 
-#scene-4[data-step="2"] .illust-panel {
+#scene-4[data-step="1"] .illust-panel {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
 
-#scene-5[data-step="2"] .illust-panel.slide-in-dogeza {
+#scene-5[data-step="1"] .illust-panel.slide-in-dogeza {
   opacity: 1;
   transform: translateX(0) skewX(0deg) scale(1);
 }

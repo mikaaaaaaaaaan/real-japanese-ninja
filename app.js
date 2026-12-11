@@ -146,26 +146,19 @@
       return;
     }
 
-    // Scene 4: Konnichiwa -> Otsukaresama -> Exhausted illustration
+    // Scene 4: Konnichiwa -> Otsukaresama + Exhausted illustration (simultaneous!)
     if (sceneIdx === 3 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
-      audio?.sfxShurikenWhoosh();
-      return;
-    }
-    if (sceneIdx === 3 && stepIdx === 2) {
-      audio?.sfxExhaustedSlump();
+      audio?.sfxHeavyShurikenImpact(0, 1.05, false);
+      setTimeout(() => audio?.sfxExhaustedSlump(), 220);
       return;
     }
 
-    // Scene 5: Arigatou -> Sumimasen -> Sliding Dogeza impact
+    // Scene 5: Arigatou -> Sumimasen + Sliding Dogeza illustration (simultaneous!)
     if (sceneIdx === 4 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
-      audio?.sfxShurikenWhoosh();
-      return;
-    }
-    if (sceneIdx === 4 && stepIdx === 2) {
       triggerShake();
       audio?.sfxSlidingDogeza();
       return;
@@ -175,7 +168,7 @@
     if (sceneIdx === 5 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
-      audio?.sfxShurikenWhoosh();
+      audio?.sfxHeavyShurikenImpact(0, 1.08, false);
       return;
     }
 

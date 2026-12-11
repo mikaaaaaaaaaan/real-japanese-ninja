@@ -55,19 +55,58 @@
       for (let i = 0; i < len; i++) {
         data[i] = Math.random() * 2 - 1;
       }
+
+      this.unlocked = this.ctx.state === 'running';
+      this.ctx.addEventListener('statechange', () => {
+        const running = this.ctx.state === 'running';
+        if (running !== this.unlocked) {
+          this.unlocked = running;
+          this.notify();
+        }
+      });
     }
 
-    async unlock() {
+    unlock() {
       this.init();
-      if (!this.ctx) return false;
-      if (this.ctx.state === 'suspended') {
-        try {
-          await this.ctx.resume();
-        } catch (_) {}
+      if (!this.ctx) return Promise.resolve(false);
+      if (this.ctx.state === 'running') {
+        if (!this.unlocked) {
+          this.unlocked = true;
+          this.notify();
+        }
+        return Promise.resolve(true);
       }
-      this.unlocked = this.ctx.state === 'running';
-      this.notify();
-      return this.unlocked;
+
+      // Non-hanging resume: resolves immediately on gesture unlock, or times out cleanly in 80ms if browser blocks autoplay
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          this.unlocked = this.ctx.state === 'running';
+          this.notify();
+          resolve(this.unlocked);
+        };
+        const timer = setTimeout(finish, 80);
+        try {
+          const p = this.ctx.resume();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              clearTimeout(timer);
+              finish();
+            }).catch(() => {
+              clearTimeout(timer);
+              finish();
+            });
+          } else {
+            clearTimeout(timer);
+            finish();
+          }
+        } catch (_) {
+          clearTimeout(timer);
+          finish();
+        }
+      });
     }
 
     toggleMute() {

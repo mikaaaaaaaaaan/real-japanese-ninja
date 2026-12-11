@@ -34,6 +34,15 @@
     hudDots.appendChild(dot);
   });
 
+  function syncBgmWithScene() {
+    if (!audio || !audio.unlocked) return;
+    if (currentScene === 0) {
+      audio.startScene1Bgm();
+    } else {
+      audio.stopScene1Bgm(0.65);
+    }
+  }
+
   function syncAudioButtons() {
     if (!audio) return;
     if (soundBtn) {
@@ -42,36 +51,34 @@
       soundBtn.classList.toggle('hud-sound-on', !audio.muted);
     }
     if (bgmStartPill) {
-      if (audio.bgmActive && !audio.muted) {
+      if (audio.muted) {
+        bgmStartPill.textContent = '🔇 BGM MUTED';
+        bgmStartPill.classList.remove('playing');
+      } else if (audio.bgmActive && audio.unlocked) {
         bgmStartPill.textContent = '♪ NINJA BGM PLAYING';
         bgmStartPill.classList.add('playing');
       } else {
-        bgmStartPill.textContent = '♪ START NINJA BGM';
+        bgmStartPill.textContent = '♪ CLICK ANYWHERE FOR BGM';
         bgmStartPill.classList.remove('playing');
       }
     }
   }
 
   if (audio) {
-    audio.onStateChange = syncAudioButtons;
+    audio.onStateChange = () => {
+      syncBgmWithScene();
+      syncAudioButtons();
+    };
   }
 
   async function ensureAudio() {
-    if (!audio) return;
+    if (!audio) return false;
     const ok = await audio.unlock();
     if (ok) {
       syncBgmWithScene();
     }
-  }
-
-  function syncBgmWithScene() {
-    if (!audio || !audio.unlocked) return;
-    if (currentScene === 0) {
-      audio.startScene1Bgm();
-    } else {
-      audio.stopScene1Bgm(0.65);
-    }
     syncAudioButtons();
+    return ok;
   }
 
   function triggerFx(el) {
@@ -104,6 +111,7 @@
     hudCounter.textContent = `${currentScene + 1} / ${scenes.length}`;
     notesText.textContent = scenes[currentScene].dataset.note || '';
     syncBgmWithScene();
+    syncAudioButtons();
   }
 
   function runStepEffects(sceneIdx, stepIdx, changedScene = false) {
@@ -214,7 +222,20 @@
   }
 
   async function next() {
+    // If browser blocked initial autoplay on Scene 1 Step 0, the very first click/Space starts Ninja BGM while keeping Fusuma closed!
+    const wasLockedOnEntrance =
+      currentScene === 0 &&
+      currentStep === 0 &&
+      audio &&
+      !audio.muted &&
+      (!audio.unlocked || !audio.bgmActive);
+
     await ensureAudio();
+
+    if (wasLockedOnEntrance && audio && audio.bgmActive) {
+      return;
+    }
+
     const maxSteps = parseInt(scenes[currentScene].dataset.steps || '1', 10);
     if (currentStep < maxSteps - 1) {
       currentStep += 1;
@@ -236,7 +257,6 @@
     }
   }
 
-  // Scene 1 BGM button: starts/toggles Ninja BGM before advancing the Fusuma
   if (bgmStartPill) {
     bgmStartPill.addEventListener('click', async (e) => {
       e.stopPropagation();
@@ -244,11 +264,7 @@
       if (audio.muted) {
         audio.toggleMute();
       }
-      await audio.unlock();
-      if (!audio.bgmActive) {
-        audio.startScene1Bgm();
-      }
-      syncAudioButtons();
+      await ensureAudio();
     });
   }
 
@@ -276,13 +292,15 @@
     next();
   });
 
-  notesBtn.addEventListener('click', (e) => {
+  notesBtn.addEventListener('click', async (e) => {
     e.stopPropagation();
+    await ensureAudio();
     notesBar.classList.toggle('open');
   });
 
-  fsBtn.addEventListener('click', (e) => {
+  fsBtn.addEventListener('click', async (e) => {
     e.stopPropagation();
+    await ensureAudio();
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.();
     } else {
@@ -304,8 +322,10 @@
         syncAudioButtons();
       }
     } else if (e.key === 'n' || e.key === 'N') {
+      await ensureAudio();
       notesBar.classList.toggle('open');
     } else if (e.key === 'f' || e.key === 'F') {
+      await ensureAudio();
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen?.();
       } else {
@@ -314,14 +334,20 @@
     } else if (e.key >= '1' && e.key <= '8') {
       await ensureAudio();
       goToScene(parseInt(e.key, 10) - 1, 0, currentScene);
+    } else {
+      // Any other harmless key (Shift, Ctrl, Tab, etc.) also unlocks BGM while keeping Fusuma closed
+      ensureAudio();
     }
   });
 
-  // Attempt eager audio unlock on load (works when browser permits autoplay, otherwise unlocks on first click/key)
+  // Attempt eager autoplay immediately on script run, DOMContentLoaded, load, and focus!
+  ensureAudio();
+  document.addEventListener('DOMContentLoaded', () => ensureAudio());
+  window.addEventListener('pageshow', () => ensureAudio());
+  window.addEventListener('focus', () => ensureAudio());
   window.addEventListener('load', () => {
     window.focus();
     ensureAudio();
-    syncAudioButtons();
   });
 
   updateUI();

@@ -533,10 +533,40 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
   50% { transform: translateY(-10px); }
 }
 
+.bgm-pill {
+  position: relative;
+  z-index: 4;
+  margin-top: 16px;
+  padding: 8px 22px;
+  background: rgba(184, 50, 39, 0.92);
+  color: var(--washi);
+  font-family: var(--font-en);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  font-size: clamp(0.75rem, 1.1vw, 0.92rem);
+  border: 1.5px solid var(--kinpaku);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(26, 27, 25, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease, opacity 0.3s ease;
+  pointer-events: auto;
+}
+
+.bgm-pill:hover {
+  transform: scale(1.06);
+  background: #9e281e;
+}
+
+.bgm-pill.playing {
+  background: rgba(26, 27, 25, 0.9);
+  border-color: var(--kinpaku);
+  color: #f3d778;
+}
+
 .tap-hint {
   position: relative;
   z-index: 3;
-  margin-top: 24px;
+  margin-top: 14px;
   padding: 11px 30px;
   background: var(--shikkoku);
   color: var(--washi);
@@ -1865,6 +1895,14 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
 .hud-dot.active {
   background: var(--hiiro);
   transform: scale(1.35);
+}
+
+.hud-btn.hud-sound-on {
+  border-color: rgba(184, 50, 39, 0.55);
+}
+
+.hud-btn.hud-muted {
+  opacity: 0.55;
 }
 
 .hud-counter {

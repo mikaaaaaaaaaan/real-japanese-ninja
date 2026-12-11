@@ -233,6 +233,7 @@
             <path d="M142 62 Q170 68 184 86 Q165 80 142 68 Z" fill="#8C231B" />
             <path d="M40 190 Q45 128 100 128 Q155 128 160 190 Z" fill="#1A1B19" />
           </svg>
+          <button type="button" class="bgm-pill" id="bgmStartPill">♪ START NINJA BGM</button>
           <div class="tap-hint">CLICK OR PRESS SPACE</div>
         </div>
       </div>
@@ -629,10 +630,12 @@
     <div class="hud-dots" id="hudDots"></div>
     <span class="hud-counter" id="hudCounter">1 / 8</span>
     <button class="hud-btn" id="nextBtn" title="Next (→ / Space)">▶</button>
+    <button class="hud-btn hud-sound-on" id="soundBtn" title="Toggle Sound / BGM (M)">🔊</button>
     <button class="hud-btn" id="notesBtn" title="Toggle Script Notes (N)">N</button>
     <button class="hud-btn" id="fsBtn" title="Fullscreen (F)">⛶</button>
   </nav>
 
+  <script src="audio.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

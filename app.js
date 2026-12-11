@@ -8,12 +8,16 @@
 
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const bgmStartPill = document.getElementById('bgmStartPill');
   const notesBtn = document.getElementById('notesBtn');
   const fsBtn = document.getElementById('fsBtn');
   const hudDots = document.getElementById('hudDots');
   const hudCounter = document.getElementById('hudCounter');
   const notesBar = document.getElementById('notesBar');
   const notesText = document.getElementById('notesText');
+
+  const audio = window.ninjaAudio;
 
   let currentScene = 0;
   let currentStep = 0;
@@ -22,12 +26,53 @@
     const dot = document.createElement('div');
     dot.className = 'hud-dot';
     dot.title = `Scene ${idx + 1}`;
-    dot.addEventListener('click', (e) => {
+    dot.addEventListener('click', async (e) => {
       e.stopPropagation();
+      await ensureAudio();
       goToScene(idx, 0);
     });
     hudDots.appendChild(dot);
   });
+
+  function syncAudioButtons() {
+    if (!audio) return;
+    if (soundBtn) {
+      soundBtn.textContent = audio.muted ? '🔇' : '🔊';
+      soundBtn.classList.toggle('hud-muted', audio.muted);
+      soundBtn.classList.toggle('hud-sound-on', !audio.muted);
+    }
+    if (bgmStartPill) {
+      if (audio.bgmActive && !audio.muted) {
+        bgmStartPill.textContent = '♪ NINJA BGM PLAYING';
+        bgmStartPill.classList.add('playing');
+      } else {
+        bgmStartPill.textContent = '♪ START NINJA BGM';
+        bgmStartPill.classList.remove('playing');
+      }
+    }
+  }
+
+  if (audio) {
+    audio.onStateChange = syncAudioButtons;
+  }
+
+  async function ensureAudio() {
+    if (!audio) return;
+    const ok = await audio.unlock();
+    if (ok) {
+      syncBgmWithScene();
+    }
+  }
+
+  function syncBgmWithScene() {
+    if (!audio || !audio.unlocked) return;
+    if (currentScene === 0) {
+      audio.startScene1Bgm();
+    } else {
+      audio.stopScene1Bgm(0.65);
+    }
+    syncAudioButtons();
+  }
 
   function triggerFx(el) {
     if (!el) return;
@@ -58,50 +103,112 @@
 
     hudCounter.textContent = `${currentScene + 1} / ${scenes.length}`;
     notesText.textContent = scenes[currentScene].dataset.note || '';
+    syncBgmWithScene();
   }
 
-  function runStepEffects(sceneIdx, stepIdx) {
-    // Scene 1: Fusuma opens dramatically with Sumi smoke, shuriken & ink burst
+  function runStepEffects(sceneIdx, stepIdx, changedScene = false) {
+    // Scene 1 Step 1: Fusuma opens dramatically with Sumi smoke, shuriken, ink burst & Fusuma/Taiko SFX
     if (sceneIdx === 0 && stepIdx === 1) {
       triggerFx(smokeOverlay);
       triggerFx(inkBurst);
       triggerFx(shurikenFly);
+      audio?.sfxFusumaOpen();
+      return;
     }
-    // Scene 2: Lid pops off the sealed Kiribako chest in a poof of smoke & ink!
+
+    // Scene 2: Kiribako chest rattle -> Lid bursts in smoke & scroll unrolls -> 3 words float
+    if (sceneIdx === 1 && stepIdx === 0) {
+      audio?.sfxChestRattle();
+      return;
+    }
     if (sceneIdx === 1 && stepIdx === 1) {
       triggerFx(smokeOverlay);
       triggerFx(inkBurst);
       triggerShake();
+      audio?.sfxChestPopAndScroll();
+      return;
     }
-    // Scene 3: Shuriken strike all 3 cards + katana ink slash + shake
+    if (sceneIdx === 1 && stepIdx === 2) {
+      audio?.sfxThreeWordsFloat();
+      return;
+    }
+
+    // Scene 3: Shuriken strike all 3 cards -> "It's NOT real Japanese." stamp
     if (sceneIdx === 2 && stepIdx === 1) {
       triggerFx(slashFlash);
       triggerFx(inkBurst);
       triggerShake();
+      audio?.sfxTripleShurikenHit();
+      return;
     }
-    // Scene 4, 5, 6: Shuriken + ink burst on word transform
-    if ((sceneIdx === 3 || sceneIdx === 4 || sceneIdx === 5) && stepIdx === 1) {
+    if (sceneIdx === 2 && stepIdx === 2) {
+      audio?.sfxNotRealStamp();
+      return;
+    }
+
+    // Scene 4: Konnichiwa -> Otsukaresama -> Exhausted illustration
+    if (sceneIdx === 3 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
+      audio?.sfxShurikenWhoosh();
+      return;
     }
-    // Scene 5 Step 2: Sliding dogeza impact shake
+    if (sceneIdx === 3 && stepIdx === 2) {
+      audio?.sfxExhaustedSlump();
+      return;
+    }
+
+    // Scene 5: Arigatou -> Sumimasen -> Sliding Dogeza impact
+    if (sceneIdx === 4 && stepIdx === 1) {
+      triggerFx(shurikenFly);
+      triggerFx(inkBurst);
+      audio?.sfxShurikenWhoosh();
+      return;
+    }
     if (sceneIdx === 4 && stepIdx === 2) {
       triggerShake();
+      audio?.sfxSlidingDogeza();
+      return;
     }
-    // Scene 7 Step 2: Extra Allowance jackpot explosion (katana slash + ink burst + shake!)
+
+    // Scene 6: Sayounara -> Mata ne!
+    if (sceneIdx === 5 && stepIdx === 1) {
+      triggerFx(shurikenFly);
+      triggerFx(inkBurst);
+      audio?.sfxShurikenWhoosh();
+      return;
+    }
+
+    // Scene 7: Compliments -> Target JF Staff -> EXTRA ALLOWANCE JACKPOT!
+    if (sceneIdx === 6 && (stepIdx === 0 || stepIdx === 1)) {
+      audio?.sfxComplimentSparkle();
+      return;
+    }
     if (sceneIdx === 6 && stepIdx === 2) {
       triggerFx(slashFlash);
       triggerFx(inkBurst);
       triggerShake();
+      audio?.sfxAllowanceJackpot();
+      return;
     }
-    // Scene 8: Sayounara slash & Smoke vanish
+
+    // Scene 8: Quick Review -> Sayounara Katana slash -> Smoke bomb vanish!
     if (sceneIdx === 7 && stepIdx === 1) {
       triggerFx(slashFlash);
       triggerFx(inkBurst);
       triggerShake();
+      audio?.sfxKatanaSlash();
+      return;
     }
     if (sceneIdx === 7 && stepIdx === 2) {
       triggerFx(smokeOverlay);
+      audio?.sfxSmokeBomb();
+      return;
+    }
+
+    // Default scene transition brush swish
+    if (changedScene && stepIdx === 0 && sceneIdx > 0) {
+      audio?.sfxBrushTurn();
     }
   }
 
@@ -114,21 +221,23 @@
     if (changedScene && step === 0 && idx > 0) {
       triggerFx(inkBurst);
     }
-    runStepEffects(currentScene, currentStep);
+    runStepEffects(currentScene, currentStep, changedScene);
   }
 
-  function next() {
+  async function next() {
+    await ensureAudio();
     const maxSteps = parseInt(scenes[currentScene].dataset.steps || '1', 10);
     if (currentStep < maxSteps - 1) {
       currentStep += 1;
       updateUI();
-      runStepEffects(currentScene, currentStep);
+      runStepEffects(currentScene, currentStep, false);
     } else if (currentScene < scenes.length - 1) {
       goToScene(currentScene + 1, 0, currentScene);
     }
   }
 
-  function prev() {
+  async function prev() {
+    await ensureAudio();
     if (currentStep > 0) {
       currentStep -= 1;
       updateUI();
@@ -136,6 +245,34 @@
       const prevMax = parseInt(scenes[currentScene - 1].dataset.steps || '1', 10);
       goToScene(currentScene - 1, prevMax - 1, currentScene);
     }
+  }
+
+  // Scene 1 BGM button: starts/toggles Ninja BGM before advancing the Fusuma
+  if (bgmStartPill) {
+    bgmStartPill.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!audio) return;
+      if (audio.muted) {
+        audio.toggleMute();
+      }
+      await audio.unlock();
+      if (!audio.bgmActive) {
+        audio.startScene1Bgm();
+      }
+      syncAudioButtons();
+    });
+  }
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!audio) return;
+      const nowMuted = audio.toggleMute();
+      if (!nowMuted) {
+        await ensureAudio();
+      }
+      syncAudioButtons();
+    });
   }
 
   stage.addEventListener('click', () => next());
@@ -164,13 +301,19 @@
     }
   });
 
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', async (e) => {
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter' || e.key === 'PageDown') {
       e.preventDefault();
       next();
     } else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') {
       e.preventDefault();
       prev();
+    } else if (e.key === 'm' || e.key === 'M') {
+      if (audio) {
+        const nowMuted = audio.toggleMute();
+        if (!nowMuted) await ensureAudio();
+        syncAudioButtons();
+      }
     } else if (e.key === 'n' || e.key === 'N') {
       notesBar.classList.toggle('open');
     } else if (e.key === 'f' || e.key === 'F') {
@@ -180,12 +323,16 @@
         document.exitFullscreen?.();
       }
     } else if (e.key >= '1' && e.key <= '8') {
+      await ensureAudio();
       goToScene(parseInt(e.key, 10) - 1, 0, currentScene);
     }
   });
 
+  // Attempt eager audio unlock on load (works when browser permits autoplay, otherwise unlocks on first click/key)
   window.addEventListener('load', () => {
     window.focus();
+    ensureAudio();
+    syncAudioButtons();
   });
 
   updateUI();

@@ -146,18 +146,20 @@
       return;
     }
 
-    // Scene 4: Konnichiwa -> Otsukaresama + Exhausted illustration (simultaneous, silent!)
+    // Scene 4: Konnichiwa -> Otsukaresama (+ illustration simultaneously, word transform SFX only)
     if (sceneIdx === 3 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
+      audio?.sfxWordReveal();
       return;
     }
 
-    // Scene 5: Arigatou -> Sumimasen + Sliding Dogeza illustration (simultaneous, silent!)
+    // Scene 5: Arigatou -> Sumimasen (+ illustration simultaneously, word transform SFX only)
     if (sceneIdx === 4 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
       triggerShake();
+      audio?.sfxWordReveal();
       return;
     }
 
@@ -165,7 +167,7 @@
     if (sceneIdx === 5 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
-      audio?.sfxShurikenWhoosh();
+      audio?.sfxWordReveal();
       return;
     }
 

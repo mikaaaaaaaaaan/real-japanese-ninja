@@ -539,6 +539,14 @@
       this.playShamisen(155.56, 0.55, 0.3, this.sfxGain, 0.04);
     }
 
+    // Crisp ninja word-transform SFX for Scenes 4, 5, 6 (shuriken whoosh + Taiko thud + Shamisen pluck)
+    sfxWordReveal() {
+      if (!this.ctx || !this.unlocked) return;
+      this.sfxShurikenWhoosh(0);
+      this.playTaiko(true, 0.58, this.sfxGain, 0.08);
+      this.playShamisen(293.66, 0.48, 0.3, this.sfxGain, 0.09);
+    }
+
     // Flying shuriken transition sound (Scenes 4, 5, 6 word transform)
     sfxShurikenWhoosh(delay = 0) {
       if (!this.ctx || !this.unlocked) return;

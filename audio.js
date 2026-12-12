@@ -578,6 +578,87 @@
       this.playShamisen(155.56, 0.55, 0.3, this.sfxGain, 0.04);
     }
 
+    // Scene 6 Step 1: Eerie Japanese-horror ("kaidan") omen for "I will never meet you again."
+    sfxEerieOmen() {
+      if (!this.ctx || !this.unlocked) return;
+      const t = this.ctx.currentTime;
+
+      // 1. Heavy, unsettling low dissonant drone (D2 + Eb2 + Ab2 tritone)
+      [73.42, 77.78, 103.83].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = idx === 2 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.91, t + 1.85);
+
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(420, t);
+        filt.frequency.exponentialRampToValueAtTime(115, t + 1.85);
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.42 : 0.24, t + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 1.9);
+
+        osc.connect(filt).connect(g).connect(this.sfxGain);
+        osc.start(t);
+        osc.stop(t + 1.95);
+      });
+
+      // 2. Haunting minor-second trembling wail (pitch-bending ghost howl)
+      [587.33, 622.25].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.84, t + 1.75);
+
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        lfo.frequency.value = 6.6 + idx * 0.9;
+        lfoGain.gain.value = 9.5;
+        lfo.connect(lfoGain).connect(osc.frequency);
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, t + 0.06);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 1.8);
+
+        osc.connect(g).connect(this.sfxGain);
+        lfo.start(t + 0.06);
+        osc.start(t + 0.06);
+        lfo.stop(t + 1.85);
+        osc.stop(t + 1.85);
+      });
+
+      // 3. Cursed temple bell (Bonsho) inharmonic strike + cold wind hiss
+      [196.0, 277.18, 415.3, 566.0].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.22 / (idx + 1), t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 1.65);
+        osc.connect(g).connect(this.sfxGain);
+        osc.start(t);
+        osc.stop(t + 1.7);
+      });
+
+      const wind = this.ctx.createBufferSource();
+      wind.buffer = this.noiseBuf;
+      const wf = this.ctx.createBiquadFilter();
+      wf.type = 'bandpass';
+      wf.frequency.setValueAtTime(1150, t);
+      wf.frequency.exponentialRampToValueAtTime(420, t + 1.6);
+      wf.Q.value = 5.5;
+      const wg = this.ctx.createGain();
+      wg.gain.setValueAtTime(0.001, t);
+      wg.gain.linearRampToValueAtTime(0.22, t + 0.25);
+      wg.gain.exponentialRampToValueAtTime(0.001, t + 1.7);
+      wind.connect(wf).connect(wg).connect(this.sfxGain);
+      wind.start(t);
+      wind.stop(t + 1.75);
+    }
+
     // Crisp ninja word-transform SFX for Scenes 4, 5, 6 (shuriken whoosh + Taiko thud + Shamisen pluck)
     sfxWordReveal() {
       if (!this.ctx || !this.unlocked) return;

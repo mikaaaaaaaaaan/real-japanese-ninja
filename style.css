@@ -1237,7 +1237,7 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
 
 #scene-4[data-step="1"] .old-word-en,
 #scene-4[data-step="2"] .old-word-en,
-#scene-6[data-step="1"] .old-word-en {
+#scene-6[data-step="2"] .old-word-en {
   color: var(--nibiiro);
   text-decoration: line-through;
   text-decoration-color: var(--hiiro);
@@ -1251,17 +1251,61 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
   font-size: clamp(2rem, 3.4vw, 2.8rem);
 }
 
+/* Scene 6 Eerie Atmosphere Veil (Step 1 only) */
+.eerie-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 48%, rgba(184, 50, 39, 0.06) 18%, rgba(26, 27, 25, 0.36) 72%, rgba(12, 10, 10, 0.62) 100%);
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+#scene-6[data-step="1"] .eerie-veil {
+  opacity: 1;
+}
+
 .sayounara-sub {
   font-family: var(--font-body);
-  font-size: clamp(1.4rem, 2.4vw, 2rem);
-  color: var(--hiiro);
+  font-size: clamp(2.2rem, 4.3vw, 3.6rem);
+  color: #9e1c14;
   font-weight: 800;
-  transition: opacity 0.35s ease;
+  letter-spacing: 0.02em;
+  text-shadow: 0 4px 22px rgba(184, 50, 39, 0.35), 0 2px 6px rgba(26, 27, 25, 0.25);
+  opacity: 0;
+  transform: scale(0.76) translateY(20px);
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), font-size 0.45s ease, color 0.45s ease;
 }
 
 #scene-6[data-step="1"] .sayounara-sub {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  animation: eerieReveal 0.72s ease-out forwards, eerieFloat 3.2s ease-in-out 0.72s infinite;
+}
+
+#scene-6[data-step="2"] .sayounara-sub {
+  opacity: 0.74;
   font-size: clamp(1.1rem, 1.7vw, 1.45rem);
-  opacity: 0.75;
+  color: var(--hiiro);
+  text-shadow: none;
+  transform: scale(1) translateY(0);
+  animation: none;
+}
+
+@keyframes eerieReveal {
+  0% { opacity: 0; transform: scale(1.22) translateY(10px); filter: blur(6px); }
+  25% { opacity: 1; transform: scale(1.03) translate(-5px, 2px); filter: blur(0); }
+  45% { transform: scale(1.01) translate(5px, -2px); }
+  65% { transform: scale(1) translate(-3px, 1px); }
+  85% { transform: scale(1) translate(2px, 0); }
+  100% { opacity: 1; transform: scale(1) translate(0, 0); }
+}
+
+@keyframes eerieFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.015); }
 }
 
 .big-arrow-down {
@@ -1294,6 +1338,11 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
   color: var(--shikkoku);
   line-height: 1.05;
   letter-spacing: 0.02em;
+}
+
+#scene-4 .new-word-en {
+  font-size: clamp(1.85rem, 3.65vw, 3.5rem);
+  white-space: nowrap;
 }
 
 .new-word-jp {
@@ -1349,21 +1398,21 @@ body[data-scene="7"] .sumie-canvas { transform: scale(1.02) translate(0, 0.6%); 
 
 #scene-4[data-step="1"] .big-arrow-down,
 #scene-5[data-step="1"] .big-arrow-down,
-#scene-6[data-step="1"] .big-arrow-down {
+#scene-6[data-step="2"] .big-arrow-down {
   opacity: 1;
   transform: translateY(0);
 }
 
 #scene-4[data-step="1"] .new-word-wrap,
 #scene-5[data-step="1"] .new-word-wrap,
-#scene-6[data-step="1"] .new-word-wrap {
+#scene-6[data-step="2"] .new-word-wrap {
   opacity: 1;
   transform: translate(0, 0);
 }
 
 #scene-4[data-step="1"] .meaning-line,
 #scene-5[data-step="1"] .meaning-line,
-#scene-6[data-step="1"] .meaning-line {
+#scene-6[data-step="2"] .meaning-line {
   opacity: 1;
   transform: translateY(0);
 }

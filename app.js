@@ -154,7 +154,7 @@
       return;
     }
 
-    // Scene 4: Konnichiwa -> Otsukaresama (+ illustration simultaneously, word transform SFX only)
+    // Scene 4: Konnichiwa -> Otsukaresama-desu (+ illustration simultaneously, word transform SFX only)
     if (sceneIdx === 3 && stepIdx === 1) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
@@ -171,8 +171,14 @@
       return;
     }
 
-    // Scene 6: Sayounara -> Mata ne!
+    // Scene 6: Sayounara -> Ominous Meaning (eerie SFX) -> Mata ne!
     if (sceneIdx === 5 && stepIdx === 1) {
+      triggerFx(inkBurst);
+      triggerShake();
+      audio?.sfxEerieOmen();
+      return;
+    }
+    if (sceneIdx === 5 && stepIdx === 2) {
       triggerFx(shurikenFly);
       triggerFx(inkBurst);
       audio?.sfxWordReveal();
